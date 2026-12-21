@@ -83,22 +83,20 @@
     overlay.setAttribute("aria-hidden", "true");
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll(".opt"), function (btn) {
+  var allOpts = Array.prototype.slice.call(document.querySelectorAll(".opt"));
+
+  Array.prototype.forEach.call(allOpts, function (btn) {
     var label = btn.getAttribute("data-label");
 
     if (label === "不熟") {
-      // 同上页“再想想”：桌面鼠标一碰就跑；移动端点一下换位置，并弹 😡
-      var last = 0;
-      function flee() {
-        var now = Date.now();
-        if (now - last < 100) return;
-        last = now;
-        CY.moveRandom(btn);
-      }
-      btn.addEventListener("pointerenter", flee);
-      btn.addEventListener("mousemove", flee);
-      btn.addEventListener("touchstart", function () { flee(); popEmoji(); }, { passive: true });
-      btn.addEventListener("click", function (e) { e.preventDefault(); flee(); popEmoji(); });
+      // 只在点击后才跑（桌面/移动端都如此），跑之前先弹 😡；
+      // 跑动位置避开其他身份按钮，不挡它们
+      var others = allOpts.filter(function (o) { return o !== btn; });
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        popEmoji();
+        CY.moveRandom(btn, others);
+      });
     } else {
       btn.addEventListener("click", function () { openDialog(label); });
     }
