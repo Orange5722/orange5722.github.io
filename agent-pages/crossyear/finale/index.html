@@ -12,7 +12,7 @@
 <main class="stage">
   <h1 class="title">小孩子才做选择，我全都要</h1>
   <p class="subtitle">和我一起跨年吧❤️</p>
-  <p class="line big" id="whoLine">我的女朋友，李思娜同学</p>
+  <p class="line big" id="whoLine">我的女朋友/宝宝/主人/妈妈/老婆大人，李思娜同学</p>
   <p class="line">2026→2027，有你才幸福</p>
   <p class="line quote">——望新的一年，爱的人爱身边——</p>
   <button class="btn again" id="btnAgain" type="button">再选一次</button>
@@ -23,14 +23,8 @@
   // 雪花 + 粉色小爱心一起飘
   CY.snow(64, { heartRatio: 0.35 });
 
-  var allowed = ["女朋友", "宝宝", "主人", "妈妈", "老婆大人"];
-  var role = "";
-  try {
-    role = new URLSearchParams(location.search).get("role") || "";
-  } catch (e) {}
-  if (allowed.indexOf(role) === -1) role = "女朋友";
-
-  document.getElementById("whoLine").textContent = "我的" + role + "，李思娜同学";
+  // 结尾文案固定，不随所选身份变化
+  document.getElementById("whoLine").textContent = "我的女朋友/宝宝/主人/妈妈/老婆大人，李思娜同学";
 
   document.getElementById("btnAgain").addEventListener("click", function () {
     CY.go("/agent-pages/crossyear/");

@@ -177,11 +177,10 @@ body.leaving{opacity:0}
 
 /* 第二页：漂浮的爱心选项 */
 .options{
-  display:flex;
-  flex-wrap:wrap;
+  display:grid;
+  grid-template-columns:repeat(3,118px);
   justify-content:center;
-  gap:18px 22px;
-  max-width:640px;
+  gap:22px 26px;
   margin:30px auto 0;
 }
 .opt{
@@ -301,9 +300,10 @@ body.leaving{opacity:0}
   .heart{--s:74px;margin-bottom:28px}
   .heart.small{--s:44px}
   .btn.yes{padding:14px 52px}
-  .opt{width:104px;height:104px}
-  .opt-heart{width:86px;height:86px}
-  .opt-label{font-size:14px}
+  .options{grid-template-columns:repeat(3,96px);gap:14px 10px}
+  .opt{width:96px;height:96px}
+  .opt-heart{width:82px;height:82px}
+  .opt-label{font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){
   body{animation:none}
