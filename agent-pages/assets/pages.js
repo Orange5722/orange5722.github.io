@@ -7,6 +7,7 @@
  *   "auth"   —— 需要登录/注册，游客点击会被引导去登录页
  *   "admin"  —— 仅管理员可见（普通账号连条目都看不到）
  *   "lover"  —— 专属页面：条目对所有人显示，但只有管理员(admin)与专属用户(lover)能打开
+ *   "hidden" —— 仅管理员在列表里可见；页面本身不设限，任何用户拿到 URL 都能访问
  */
 window.APS_PAGES = [
   {
@@ -25,7 +26,7 @@ window.APS_PAGES = [
     href: "/agent-pages/friends/",
     title: "朋友们的页面",
     desc: "给朋友做的整活页面合集",
-    access: "admin"
+    access: "hidden"
   },
   {
     href: "/agent-pages/memo/",

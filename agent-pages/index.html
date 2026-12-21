@@ -55,6 +55,7 @@
   }
   .tag.admin { border-color: #4a3a12; color: #ffd166; background: #2a220c; }
   .tag.lover { border-color: #5b1a3a; color: #ff9ec4; background: #3a0d22; }
+  .tag.hidden { border-color: #3a3f52; color: #b9bfd6; background: #1c1f2b; }
   .empty { font-size: 13px; color: #8b90a8; }
   .hidden { display: none !important; }
 </style>
@@ -115,8 +116,8 @@
     host.innerHTML = "";
 
     var list = (window.APS_PAGES || []).filter(function (p) {
-      // 管理员页面：非管理员连条目都不显示
-      if (p.access === "admin" && !isAdmin) return false;
+      // 管理员页面 / 仅自己可见页面：非管理员连条目都不显示
+      if ((p.access === "admin" || p.access === "hidden") && !isAdmin) return false;
       return true;
     });
 
@@ -124,7 +125,8 @@
       { title: "公开页面", items: list.filter(function (p) { return p.access === "public"; }) },
       { title: "需要登录", items: list.filter(function (p) { return p.access === "auth"; }) },
       { title: "专属页面", items: list.filter(function (p) { return p.access === "lover"; }) },
-      { title: "管理员页面", items: list.filter(function (p) { return p.access === "admin"; }) }
+      { title: "管理员页面", items: list.filter(function (p) { return p.access === "admin"; }) },
+      { title: "仅自己可见", items: list.filter(function (p) { return p.access === "hidden"; }) }
     ];
 
     groups.forEach(function (g) {
@@ -168,6 +170,12 @@
           tag3.className = "tag lover";
           tag3.textContent = "专属";
           t.appendChild(tag3);
+        }
+        if (p.access === "hidden") {
+          var tag4 = document.createElement("span");
+          tag4.className = "tag hidden";
+          tag4.textContent = "仅自己可见";
+          t.appendChild(tag4);
         }
 
         var d = document.createElement("div");
