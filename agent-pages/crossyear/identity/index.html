@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>你要以什么身份陪我一起跨年</title>
+<link rel="stylesheet" href="/agent-pages/crossyear/style.css">
+<script src="/agent-pages/assets/auth.js"></script>
+<script src="/agent-pages/assets/lover-gate.js"></script>
+</head>
+<body>
+<main class="stage">
+  <h1 class="title">你要以什么身份陪我一起跨年</h1>
+  <p class="subtitle">选择一个属于你的位置</p>
+
+  <div class="options" id="options">
+    <button class="opt" type="button" data-label="女朋友" style="--d:0s">
+      <svg class="opt-heart" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 2.748l-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01L8 2.748z"/></svg>
+      <span class="opt-label">女朋友</span>
+    </button>
+    <button class="opt" type="button" data-label="宝宝" style="--d:.35s">
+      <svg class="opt-heart" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 2.748l-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01L8 2.748z"/></svg>
+      <span class="opt-label">宝宝</span>
+    </button>
+    <button class="opt" type="button" data-label="主人" style="--d:.7s">
+      <svg class="opt-heart" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 2.748l-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01L8 2.748z"/></svg>
+      <span class="opt-label">主人</span>
+    </button>
+    <button class="opt" type="button" data-label="妈妈" style="--d:1.05s">
+      <svg class="opt-heart" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 2.748l-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01L8 2.748z"/></svg>
+      <span class="opt-label">妈妈</span>
+    </button>
+    <button class="opt" type="button" data-label="老婆大人" style="--d:1.4s">
+      <svg class="opt-heart" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 2.748l-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01L8 2.748z"/></svg>
+      <span class="opt-label">老婆大人</span>
+    </button>
+    <button class="opt" type="button" data-label="不熟" style="--d:1.75s">
+      <svg class="opt-heart" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 2.748l-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01L8 2.748z"/></svg>
+      <span class="opt-label">不熟</span>
+    </button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <div class="heart small" aria-hidden="true"></div>
+    <h2 class="dialog-title" id="dlgTitle">你准备好了吗</h2>
+    <p class="dialog-sub">以<span class="dialog-choice" id="choice"></span>的身份，开启我们的跨年</p>
+    <button class="btn long" id="btnGo" type="button">开启惊喜</button>
+  </div>
+</div>
+
+<div class="emoji-pop" id="emojiPop" aria-hidden="true">😡</div>
+
+<script src="/agent-pages/crossyear/core.js"></script>
+<script>
+(function () {
+  CY.snow(70);
+
+  var overlay = document.getElementById("overlay");
+  var choiceEl = document.getElementById("choice");
+  var btnGo = document.getElementById("btnGo");
+  var emoji = document.getElementById("emojiPop");
+  var current = null;
+  var emojiTimer = null;
+
+  function popEmoji() {
+    if (emojiTimer) clearTimeout(emojiTimer);
+    emoji.classList.remove("show");
+    void emoji.offsetWidth;
+    emoji.classList.add("show");
+    emojiTimer = setTimeout(function () { emoji.classList.remove("show"); }, 950);
+  }
+
+  function openDialog(label) {
+    current = label;
+    choiceEl.textContent = label;
+    overlay.classList.add("show");
+    overlay.setAttribute("aria-hidden", "false");
+  }
+  function closeDialog() {
+    overlay.classList.remove("show");
+    overlay.setAttribute("aria-hidden", "true");
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"), function (btn) {
+    var label = btn.getAttribute("data-label");
+
+    if (label === "不熟") {
+      // 同上页“再想想”：桌面鼠标一碰就跑；移动端点一下换位置，并弹 😡
+      var last = 0;
+      function flee() {
+        var now = Date.now();
+        if (now - last < 100) return;
+        last = now;
+        CY.moveRandom(btn);
+      }
+      btn.addEventListener("pointerenter", flee);
+      btn.addEventListener("mousemove", flee);
+      btn.addEventListener("touchstart", function () { flee(); popEmoji(); }, { passive: true });
+      btn.addEventListener("click", function (e) { e.preventDefault(); flee(); popEmoji(); });
+    } else {
+      btn.addEventListener("click", function () { openDialog(label); });
+    }
+  });
+
+  btnGo.addEventListener("click", function () {
+    CY.go("/agent-pages/crossyear/finale/?role=" + encodeURIComponent(current || "女朋友"));
+  });
+
+  overlay.addEventListener("click", function (e) {
+    if (e.target === overlay) closeDialog();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeDialog();
+  });
+})();
+</script>
+</body>
+</html>

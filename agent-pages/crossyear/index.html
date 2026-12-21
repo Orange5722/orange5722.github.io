@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>李思娜同学 你愿意陪我一起跨年吗</title>
+<link rel="stylesheet" href="/agent-pages/crossyear/style.css">
+<script src="/agent-pages/assets/auth.js"></script>
+<script src="/agent-pages/assets/lover-gate.js"></script>
+</head>
+<body>
+<main class="stage">
+  <div class="heart" aria-hidden="true"></div>
+  <h1 class="title">李思娜同学 你愿意陪我一起跨年吗</h1>
+  <p class="subtitle">把这一年最后的温柔，留给我</p>
+  <div class="btns">
+    <button class="btn yes" id="btnYes" type="button">同意</button>
+    <button class="btn no" id="btnNo" type="button">再想想</button>
+  </div>
+</main>
+<script src="/agent-pages/crossyear/core.js"></script>
+<script>
+(function () {
+  CY.snow(70);
+
+  var yes = document.getElementById("btnYes");
+  var no = document.getElementById("btnNo");
+
+  yes.addEventListener("click", function () {
+    CY.go("/agent-pages/crossyear/identity/");
+  });
+
+  // 再想想：桌面端鼠标一碰就跑，移动端点一下就换位置，永远点不到
+  CY.bindEvade(no, [yes]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+/* 跨年邀请 · 共用样式（淡粉流动渐变 / 雪花 / 爱心 / 按钮 / 对话框） */
+:root{
+  --heart:#ff2e7e;
+  --heart-soft:#ff5d99;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{height:100%}
+body{
+  min-height:100vh;
+  position:relative;
+  font-family:"Noto Serif SC","Songti SC","STSong","SimSun","PingFang SC","Microsoft YaHei",serif;
+  color:#fff;
+  overflow-x:hidden;
+  background:
+    radial-gradient(60vw 60vw at 12% 18%, rgba(255,255,255,.78), transparent 55%),
+    radial-gradient(55vw 55vw at 88% 12%, rgba(255,170,208,.8), transparent 60%),
+    radial-gradient(65vw 65vw at 50% 100%, rgba(255,140,190,.65), transparent 60%),
+    linear-gradient(125deg,#ffd9e7,#ffc0da,#ffe1ee,#ffb9d5,#ffd2e4);
+  background-size:140% 140%,140% 140%,140% 140%,400% 400%;
+  background-attachment:fixed;
+  animation:cyFlow 26s ease-in-out infinite;
+  opacity:0;
+  transition:opacity .75s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+body.ready{opacity:1}
+body.leaving{opacity:0}
+
+@keyframes cyFlow{
+  0%{background-position:0% 0%,100% 0%,50% 100%,0% 50%}
+  50%{background-position:20% 15%,80% 10%,45% 90%,100% 50%}
+  100%{background-position:0% 0%,100% 0%,50% 100%,0% 50%}
+}
+
+/* 雪花 / 飘落的小爱心 */
+.snow,.fall-heart{
+  position:fixed;
+  top:-12vh;
+  z-index:1;
+  pointer-events:none;
+  animation-name:cyFall;
+  animation-timing-function:linear;
+  animation-iteration-count:infinite;
+  will-change:transform;
+}
+.snow{
+  border-radius:50%;
+  background:rgba(255,255,255,.95);
+  box-shadow:0 0 6px rgba(255,255,255,.8);
+}
+.fall-heart{
+  color:#ff5d99;
+  line-height:1;
+  text-shadow:0 0 8px rgba(255,93,153,.6);
+}
+@keyframes cyFall{
+  0%{transform:translate3d(0,-12vh,0) rotate(0deg)}
+  100%{transform:translate3d(var(--drift,20px),112vh,0) rotate(360deg)}
+}
+
+/* 舞台 */
+.stage{
+  position:relative;
+  z-index:5;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:40px 22px 48px;
+}
+
+/* 爱心 */
+.heart{
+  --s:92px;
+  position:relative;
+  width:var(--s);
+  height:var(--s);
+  background:var(--heart);
+  transform:rotate(-45deg);
+  margin:0 auto 34px;
+  filter:drop-shadow(0 10px 26px rgba(255,46,126,.45));
+  animation:beat 1.25s ease-in-out infinite;
+}
+.heart::before,.heart::after{
+  content:"";
+  position:absolute;
+  width:var(--s);
+  height:var(--s);
+  border-radius:50%;
+  background:var(--heart);
+}
+.heart::before{top:calc(var(--s) * -.5);left:0}
+.heart::after{left:calc(var(--s) * .5);top:0}
+.heart.small{--s:48px;margin:0 auto 20px}
+@keyframes beat{
+  0%,100%{transform:rotate(-45deg) scale(1)}
+  14%{transform:rotate(-45deg) scale(1.14)}
+  28%{transform:rotate(-45deg) scale(.96)}
+  42%{transform:rotate(-45deg) scale(1.08)}
+  60%{transform:rotate(-45deg) scale(1)}
+}
+
+/* 文字 */
+.title{
+  margin:0 0 14px;
+  font-size:clamp(26px,4.6vw,48px);
+  font-weight:800;
+  letter-spacing:.04em;
+  line-height:1.4;
+  color:#fff;
+  text-shadow:0 2px 22px rgba(190,20,90,.5),0 1px 2px rgba(120,0,50,.35);
+}
+.subtitle{
+  margin:0 0 46px;
+  font-size:clamp(15px,2.2vw,21px);
+  letter-spacing:.12em;
+  color:#fff;
+  text-shadow:0 2px 14px rgba(190,20,90,.45);
+}
+.line{
+  margin:7px 0;
+  font-size:clamp(16px,2.3vw,21px);
+  letter-spacing:.08em;
+  color:#fff;
+  text-shadow:0 2px 14px rgba(190,20,90,.45);
+}
+.line.big{margin-top:28px;font-size:clamp(21px,3.1vw,30px);font-weight:800}
+.line.quote{margin-top:14px;opacity:.9}
+
+/* 按钮 */
+.btn{
+  border:none;
+  cursor:pointer;
+  font-family:inherit;
+  border-radius:999px;
+  padding:15px 62px;
+  font-size:18px;
+  letter-spacing:.2em;
+  color:#fff;
+  transition:left .16s linear,top .16s linear,transform .18s ease,box-shadow .2s ease,opacity .2s ease;
+}
+.btn.yes{
+  background:var(--heart);
+  box-shadow:0 12px 30px rgba(255,46,126,.45);
+}
+.btn.yes:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 16px 36px rgba(255,46,126,.6)}
+.btn.no{
+  background:#fff;
+  color:var(--heart);
+  font-size:14px;
+  padding:10px 36px;
+  letter-spacing:.16em;
+  box-shadow:0 6px 18px rgba(255,46,126,.25);
+}
+.btn.no.moved{position:fixed;z-index:40;margin:0}
+.btn.again{
+  margin-top:44px;
+  background:#fff;
+  color:var(--heart);
+  font-size:13px;
+  padding:9px 28px;
+  letter-spacing:.16em;
+  box-shadow:0 6px 18px rgba(255,46,126,.25);
+}
+.btn.long{
+  width:100%;
+  background:var(--heart);
+  padding:15px 20px;
+  font-size:17px;
+  letter-spacing:.16em;
+  box-shadow:0 10px 26px rgba(255,46,126,.4);
+}
+.btns{display:flex;flex-direction:column;align-items:center;gap:20px}
+
+/* 第二页：漂浮的爱心选项 */
+.options{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:18px 22px;
+  max-width:640px;
+  margin:30px auto 0;
+}
+.opt{
+  position:relative;
+  width:118px;
+  height:118px;
+  padding:0;
+  border:none;
+  background:none;
+  cursor:pointer;
+  color:#ff3f88;
+  font-family:inherit;
+  animation:floaty 3.8s ease-in-out infinite;
+  animation-delay:var(--d,0s);
+  -webkit-tap-highlight-color:transparent;
+  transition:filter .2s ease;
+}
+.opt:hover{filter:brightness(1.05)}
+.opt-heart{
+  width:100px;
+  height:100px;
+  filter:drop-shadow(0 8px 18px rgba(255,46,126,.38));
+  transition:transform .2s ease;
+}
+.opt:hover .opt-heart{transform:scale(1.08)}
+.opt-label{
+  position:absolute;
+  left:50%;
+  top:46%;
+  transform:translate(-50%,-50%);
+  color:#fff;
+  font-size:16px;
+  font-weight:700;
+  letter-spacing:.08em;
+  white-space:nowrap;
+  pointer-events:none;
+  text-shadow:0 2px 10px rgba(180,0,70,.45);
+}
+.opt[data-label="不熟"]{color:#ff7aa8}
+.opt.moved{
+  position:fixed;
+  z-index:60;
+  margin:0;
+  animation:none;
+}
+@keyframes floaty{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-10px)}
+}
+
+/* 确认对话框 */
+.overlay{
+  position:fixed;
+  inset:0;
+  z-index:80;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:rgba(30,0,14,.28);
+  -webkit-backdrop-filter:blur(10px) saturate(1.15);
+  backdrop-filter:blur(10px) saturate(1.15);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .35s ease;
+}
+.overlay.show{opacity:1;pointer-events:auto}
+.dialog{
+  width:min(420px,88vw);
+  background:#fff;
+  border-radius:24px;
+  padding:36px 30px 30px;
+  text-align:center;
+  box-shadow:0 26px 70px rgba(180,10,80,.4);
+  transform:translateY(14px) scale(.96);
+  transition:transform .38s cubic-bezier(.2,.8,.2,1);
+}
+.overlay.show .dialog{transform:translateY(0) scale(1)}
+.dialog-title{
+  margin:0 0 12px;
+  font-size:24px;
+  font-weight:800;
+  color:var(--heart);
+  letter-spacing:.06em;
+}
+.dialog-sub{
+  margin:0 0 26px;
+  font-size:16px;
+  line-height:1.9;
+  color:#161616;
+  letter-spacing:.04em;
+}
+.dialog-choice{color:var(--heart);font-weight:800;padding:0 3px}
+
+/* 😡 表情弹出 */
+.emoji-pop{
+  position:fixed;
+  left:50%;
+  top:50%;
+  z-index:90;
+  font-size:clamp(88px,18vw,150px);
+  line-height:1;
+  transform:translate(-50%,-50%) scale(.3);
+  opacity:0;
+  pointer-events:none;
+  user-select:none;
+}
+.emoji-pop.show{animation:emojiPop .9s ease-out forwards}
+@keyframes emojiPop{
+  0%{transform:translate(-50%,-50%) scale(.35);opacity:0}
+  22%{transform:translate(-50%,-50%) scale(1.5);opacity:1}
+  62%{transform:translate(-50%,-50%) scale(1.18);opacity:1}
+  100%{transform:translate(-50%,-50%) scale(1.9);opacity:0}
+}
+
+@media (max-width:560px){
+  .heart{--s:74px;margin-bottom:28px}
+  .heart.small{--s:44px}
+  .btn.yes{padding:14px 52px}
+  .opt{width:104px;height:104px}
+  .opt-heart{width:86px;height:86px}
+  .opt-label{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  body{animation:none}
+  .heart,.opt{animation:none}
+  .snow,.fall-heart{display:none}
+}

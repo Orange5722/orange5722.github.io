@@ -54,6 +54,7 @@
     border: 1px solid #3a3a2a; color: #d8b45a; background: #241f10;
   }
   .tag.admin { border-color: #4a3a12; color: #ffd166; background: #2a220c; }
+  .tag.lover { border-color: #5b1a3a; color: #ff9ec4; background: #3a0d22; }
   .empty { font-size: 13px; color: #8b90a8; }
   .hidden { display: none !important; }
 </style>
@@ -122,6 +123,7 @@
     var groups = [
       { title: "公开页面", items: list.filter(function (p) { return p.access === "public"; }) },
       { title: "需要登录", items: list.filter(function (p) { return p.access === "auth"; }) },
+      { title: "专属页面", items: list.filter(function (p) { return p.access === "lover"; }) },
       { title: "管理员页面", items: list.filter(function (p) { return p.access === "admin"; }) }
     ];
 
@@ -160,6 +162,12 @@
           tag2.className = "tag admin";
           tag2.textContent = "管理员";
           t.appendChild(tag2);
+        }
+        if (p.access === "lover") {
+          var tag3 = document.createElement("span");
+          tag3.className = "tag lover";
+          tag3.textContent = "专属";
+          t.appendChild(tag3);
         }
 
         var d = document.createElement("div");
