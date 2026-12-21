@@ -24,6 +24,7 @@
   }
   .badge.admin { border-color: #5b4a12; background: #3a2f0d; color: #ffd166; }
   .badge.guest { border-color: #333a4d; background: #171a24; color: #9aa3bd; }
+  .badge.wife { border-color: #5b1a3a; background: #3a0d22; color: #ff9ec4; }
   .who button {
     margin-top: 6px; padding: 5px 12px; font-size: 12px; border-radius: 8px;
     border: 1px solid #23233a; background: transparent; color: #b9bfd6; cursor: pointer;
@@ -92,8 +93,14 @@
   function renderUser(me) {
     isAdmin = me.role === "admin";
     var b = document.createElement("span");
-    b.className = "badge" + (isAdmin ? " admin" : "");
-    b.textContent = isAdmin ? "管理员" : "已登录";
+    var isWife = (me.username || "").toLowerCase() === "lsn";
+    if (isWife) {
+      b.className = "badge wife";
+      b.textContent = "老婆大人";
+    } else {
+      b.className = "badge" + (isAdmin ? " admin" : "");
+      b.textContent = isAdmin ? "管理员" : "已登录";
+    }
     $("whoLine").textContent = me.username + " ";
     $("whoLine").appendChild(b);
 
