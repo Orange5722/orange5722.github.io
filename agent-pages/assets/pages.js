@@ -17,6 +17,12 @@ window.APS_PAGES = [
     access: "lover"
   },
   {
+    href: "/agent-pages/ourtime/",
+    title: "我们的时间",
+    desc: "从相识到在一起，每一秒都在计时",
+    access: "lover"
+  },
+  {
     href: "/agent-pages/yilemu-wallpaper/",
     title: "曳尔沐立绘壁纸",
     desc: "Spine 动态立绘，全屏当壁纸用",
