@@ -45,5 +45,11 @@ window.APS_PAGES = [
     title: "网页收藏夹",
     desc: "全部书签，按用途分类",
     access: "admin"
+  },
+  {
+    href: "/agent-pages/slimming/",
+    title: "减脂记录",
+    desc: "每日饮食、运动和体重趋势（仅管理员）",
+    access: "admin"
   }
 ];
