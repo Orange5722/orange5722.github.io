@@ -14,7 +14,6 @@
 
   let data = null;
   let today = "";
-  let imageCache = new Map();
   let galleryLimit = 12;
 
   function esc(v) {
@@ -196,7 +195,7 @@
         <div class="meal-kcal">${Number(meal.kcal) || 0} <small>kcal</small></div>
       </div>
       <p class="meal-macros">蛋白 ${Number(meal.protein_g) || 0}g · 碳水 ${Number(meal.carbs_g) || 0}g · 脂肪 ${Number(meal.fat_g) || 0}g</p>
-      ${meal.has_image ? `<div class="meal-photo" data-meal-id="${meal.id}"><span class="photo-loading">读取照片…</span></div>` : ""}
+      ${meal.image_url ? `<div class="meal-photo"><img src="${esc(meal.image_url)}" alt="餐食照片" loading="lazy"></div>` : ""}
       ${chips ? `<div class="chips">${chips}</div>` : ""}
       ${meal.note ? `<p class="meal-note">${esc(meal.note)}</p>` : ""}
     </article>`;
@@ -249,32 +248,12 @@
   }
 
   function mealGallery(meals) {
-    const items = meals.filter((m) => m.has_image).slice(0, galleryLimit);
+    const items = meals.filter((m) => m.image_url).slice(0, galleryLimit);
     if (!items.length) return `<div class="missing-meals">还没有餐食照片。以后发送的餐食缩略图会保存在这里。</div>`;
     return items.map((m) => `<figure class="gallery-item">
-      <div class="gallery-photo" data-meal-id="${m.id}"><span class="photo-loading">读取照片…</span></div>
+      <div class="gallery-photo"><img src="${esc(m.image_url)}" alt="${esc(shortDate(m.date))} ${esc(mealLabel(m.meal_type))}" loading="lazy"></div>
       <figcaption><b>${esc(shortDate(m.date))} · ${esc(mealLabel(m.meal_type))}</b><span>${Number(m.kcal) || 0} kcal</span></figcaption>
     </figure>`).join("");
-  }
-
-  async function loadMealImage(el) {
-    const id = el.getAttribute("data-meal-id");
-    if (!id) return;
-    try {
-      if (!imageCache.has(id)) {
-        const res = await fetch(`${API}/api/slimming/meal-image/${id}`, { headers: { Authorization: "Bearer " + token() } });
-        if (!res.ok) throw new Error("图片读取失败");
-        imageCache.set(id, URL.createObjectURL(await res.blob()));
-      }
-      const img = document.createElement("img");
-      img.alt = "餐食照片";
-      img.src = imageCache.get(id);
-      img.onload = () => { const loading = el.querySelector(".photo-loading"); if (loading) loading.remove(); };
-      el.appendChild(img);
-    } catch (e) {
-      const loading = el.querySelector(".photo-loading");
-      if (loading) loading.textContent = "照片读取失败";
-    }
   }
 
   function goalInfo(weight, profile) {
@@ -375,12 +354,10 @@
     ].filter(Boolean);
     $("lastUpdated").textContent = times.length ? `最近更新 ${dateTime(Math.max(...times))}` : "暂无记录";
     $("historyTable").innerHTML = historyTable(meals, exercises, weights);
-    const imageMeals = meals.filter((m) => m.has_image);
+    const imageMeals = meals.filter((m) => m.image_url);
     $("mealGallery").innerHTML = mealGallery(meals);
     $("moreMeals").style.display = imageMeals.length > galleryLimit ? "" : "none";
     $("moreMeals").textContent = imageMeals.length > galleryLimit ? `查看更早的餐食（还有 ${imageMeals.length - galleryLimit} 张）` : "查看更早的餐食";
-
-    document.querySelectorAll(".meal-photo, .gallery-photo").forEach(loadMealImage);
   }
 
   async function refresh() {
