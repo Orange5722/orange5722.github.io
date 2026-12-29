@@ -230,24 +230,24 @@
   function sleepSummary(sleeps) {
     if (!sleeps.length) return `<div class="missing-meals"><strong>还没有睡眠记录。</strong> 发来 Apple Watch 睡眠截图后会自动出现在这里。</div>`;
     const s = sleeps[0];
-    const facts = [
-      ["深睡", s.deep_min, "min"], ["核心", s.core_min, "min"], ["REM", s.rem_min, "min"],
-      ["清醒", s.awake_min, "min"], ["在床", s.in_bed_min, "min"], ["平均心率", s.avg_hr, "hr"],
-      ["呼吸率", s.resp_rate, "resp"], ["血氧", s.spo2, "spo2"]
-    ].filter(([, v]) => Number(v) > 0).map(([label, v, kind]) => {
-      let text = "—";
-      if (kind === "min") text = fmtMinutes(v);
-      else if (kind === "hr") text = `${Number(v)} 次/分`;
-      else if (kind === "resp") text = `${Number(v)} 次/分`;
-      else if (kind === "spo2") text = `${Number(v)}%`;
-      return `<div><span>${label}</span><strong>${text}</strong></div>`;
-    }).join("");
+    const facts = [];
+    const addFact = (label, value) => { if (value) facts.push(`<div><span>${label}</span><strong>${value}</strong></div>`); };
+    addFact("深睡", Number(s.deep_min) ? fmtMinutes(s.deep_min) : "");
+    addFact("核心", Number(s.core_min) ? fmtMinutes(s.core_min) : "");
+    addFact("REM", Number(s.rem_min) ? fmtMinutes(s.rem_min) : "");
+    addFact("清醒", Number(s.awake_min) ? fmtMinutes(s.awake_min) : "");
+    if (Number(s.max_hr) > 0) addFact("心率", `${Number(s.min_hr) || 0}–${Number(s.max_hr)} 次/分`);
+    else if (Number(s.avg_hr) > 0) addFact("平均心率", `${Number(s.avg_hr)} 次/分`);
+    if (Number(s.resp_rate_max) > 0) addFact("呼吸率", `${Number(s.resp_rate_min).toFixed(1)}–${Number(s.resp_rate_max).toFixed(1)} 次/分`);
+    else if (Number(s.resp_rate) > 0) addFact("呼吸率", `${Number(s.resp_rate)} 次/分`);
+    addFact("在床", Number(s.in_bed_min) ? fmtMinutes(s.in_bed_min) : "");
+    addFact("血氧", Number(s.spo2) ? `${Number(s.spo2)}%` : "");
     const label = s.date === today ? "昨晚" : "最近";
     return `<div class="sleep-main">
         <strong>${fmtMinutes(s.duration_min)}</strong>
         <span>${esc(label)} · ${esc(s.date)}${Number(s.score) ? ` · 得分 ${Number(s.score)}` : ""}</span>
       </div>
-      <div class="sleep-facts">${facts || `<div><span>时长</span><strong>${fmtMinutes(s.duration_min)}</strong></div>`}</div>`;
+      <div class="sleep-facts">${facts.join("") || `<div><span>时长</span><strong>${fmtMinutes(s.duration_min)}</strong></div>`}</div>`;
   }
 
   function mealCard(meal) {
