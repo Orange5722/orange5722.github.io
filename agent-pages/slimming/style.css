@@ -51,7 +51,7 @@ h2{margin:2px 0 0;font-size:20px;line-height:1.2}
 .hero-stats span{display:block;color:rgba(255,255,255,.65);font-size:11px}
 .hero-stats strong{display:block;margin-top:5px;font-size:19px;font-weight:800;letter-spacing:-.02em}
 .hero-stats small{display:block;margin-top:3px;color:rgba(255,255,255,.66);font-size:10px;line-height:1.1}
-.weight-add{position:absolute;right:30px;bottom:16px;z-index:2;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer}
+.weight-add{position:static;grid-column:1/-1;justify-self:start;align-self:end;margin-top:2px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer}
 .weight-add:hover{background:rgba(255,255,255,.17)}
 .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
 .stat-card,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -106,6 +106,15 @@ h2{margin:2px 0 0;font-size:20px;line-height:1.2}
 .exercise-kcal small{font-size:10px;font-weight:600;color:var(--muted)}
 .exercise-meta{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--muted);font-size:11.5px;margin-top:10px}
 .exercise-note{margin:8px 0 0;color:var(--muted);font-size:10.5px}
+.sleep-card{margin-bottom:16px}
+.sleep-summary{display:grid;grid-template-columns:minmax(150px,1.1fr) 2fr;gap:18px;align-items:center;margin:4px 0 14px}
+.sleep-summary>.missing-meals{grid-column:1/-1}
+.sleep-main strong{display:block;font-size:35px;line-height:1;letter-spacing:-.04em;color:#244b3e}
+.sleep-main span{display:block;margin-top:7px;color:var(--muted);font-size:11.5px}
+.sleep-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sleep-facts div{padding:10px 12px;border:1px solid #e0ece6;border-radius:13px;background:#f7fbf9}
+.sleep-facts span{display:block;color:var(--muted);font-size:10.5px}
+.sleep-facts strong{display:block;margin-top:4px;font-size:15px;color:#315d4e}
 .gallery-card{margin-bottom:16px}
 .meal-gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .gallery-item{margin:0;min-width:0}
@@ -131,7 +140,7 @@ h2{margin:2px 0 0;font-size:20px;line-height:1.2}
 .footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:#8a9b94;font-size:11px;padding-top:18px}
 .form-msg{color:#b05f43;font-size:11px;margin-right:auto}
 .form-msg.ok{color:var(--green)}
-.dialog{border:0;border-radius:22px;padding:0;width:min(520px,calc(100% - 28px));background:#fff;color:var(--ink);box-shadow:0 30px 90px rgba(9,35,27,.22)}
+.dialog{border:0;border-radius:22px;padding:0;width:min(520px,calc(100% - 28px));max-height:calc(100vh - 24px);overflow:auto;background:#fff;color:var(--ink);box-shadow:0 30px 90px rgba(9,35,27,.22)}
 .dialog::backdrop{background:rgba(10,30,24,.38);backdrop-filter:blur(3px)}
 .dialog form{padding:22px}
 .dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
@@ -156,7 +165,7 @@ input:focus,select:focus{border-color:#7bb59f;box-shadow:0 0 0 3px rgba(125,184,
   .topbar{display:block}
   .top-actions{justify-content:flex-start;margin-top:14px}
   h1{font-size:26px}
-  .hero{padding:22px 20px 44px}
+  .hero{padding:22px 20px}
   .hero-stats{gap:8px}
   .hero-stats div{padding:11px 8px}
   .stat-grid{grid-template-columns:1fr 1fr}
@@ -165,6 +174,13 @@ input:focus,select:focus{border-color:#7bb59f;box-shadow:0 0 0 3px rgba(125,184,
   .card{padding:17px}
   .tips{grid-template-columns:1fr}
   .form-grid{grid-template-columns:1fr}
+  .form-grid.two{grid-template-columns:1fr}
+  .dialog form{padding:18px}
+  .dialog-actions{flex-direction:column;align-items:stretch}
+  .dialog-actions .btn{width:100%}
+  .form-msg{margin-right:0}
+  .sleep-summary{grid-template-columns:1fr;gap:12px}
+  .sleep-facts{grid-template-columns:repeat(2,1fr)}
   .meal-gallery{grid-template-columns:repeat(2,1fr)}
-  .weight-add{right:20px;bottom:12px}
+  .weight-add{justify-self:start}
 }

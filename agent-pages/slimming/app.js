@@ -182,6 +182,74 @@
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="热量趋势">${grid}${targetLine}${bars}${labels}</svg>`;
   }
 
+  function fmtMinutes(v) {
+    const n = Math.round(Number(v) || 0);
+    if (!n) return "—";
+    const h = Math.floor(n / 60), m = n % 60;
+    return h ? `${h}h ${m}m` : `${m}m`;
+  }
+
+  function sleepSvg(sleeps) {
+    const days = [];
+    for (let i = 13; i >= 0; i--) days.push(addDays(today, -i));
+    const byDay = {};
+    for (const d of days) byDay[d] = 0;
+    for (const s of sleeps) if (byDay[s.date] !== undefined) byDay[s.date] = Number(s.duration_min) || 0;
+    if (!Object.values(byDay).some((v) => v > 0)) return emptyChart("还没有近 14 晚的睡眠记录。");
+    const W = 560, H = 210, padL = 44, padR = 14, padT = 18, padB = 30;
+    const maxVal = Math.max(540, ...Object.values(byDay));
+    const yMax = Math.ceil(maxVal / 60) * 60;
+    const y = (v) => padT + (1 - v / yMax) * (H - padT - padB);
+    const groupW = (W - padL - padR) / days.length;
+    const barW = Math.max(10, groupW * 0.52);
+    let grid = "";
+    for (let i = 0; i <= 3; i++) {
+      const v = yMax * i / 3, yy = y(v);
+      grid += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#e8f0eb" stroke-width="1"/>`;
+      grid += `<text x="${padL - 7}" y="${yy + 4}" text-anchor="end" font-size="10" fill="#86a094">${Math.round(v / 60)}h</text>`;
+    }
+    const targetY = y(Math.min(420, yMax));
+    const targetLine = targetY >= padT && targetY <= H - padB
+      ? `<line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#8fa99c" stroke-width="1.2" stroke-dasharray="5 5"/>`
+      : "";
+    let bars = "";
+    days.forEach((d, i) => {
+      const v = byDay[d];
+      if (!v) return;
+      const cx = padL + groupW * i + groupW / 2;
+      bars += `<rect x="${cx - barW / 2}" y="${y(v)}" width="${barW}" height="${Math.max(1, y(0) - y(v))}" rx="3" fill="#7f91c8" opacity=".88"><title>${esc(d)} ${fmtMinutes(v)}</title></rect>`;
+    });
+    const labels = days.map((d, i) => {
+      if (i % 2 !== 0 && i !== days.length - 1) return "";
+      const cx = padL + groupW * i + groupW / 2;
+      return `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="9.5" fill="#86a094">${esc(shortDate(d).replace("月", "/").replace("日", ""))}</text>`;
+    }).join("");
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="睡眠趋势">${grid}${targetLine}${bars}${labels}</svg>`;
+  }
+
+  function sleepSummary(sleeps) {
+    if (!sleeps.length) return `<div class="missing-meals"><strong>还没有睡眠记录。</strong> 发来 Apple Watch 睡眠截图后会自动出现在这里。</div>`;
+    const s = sleeps[0];
+    const facts = [
+      ["深睡", s.deep_min, "min"], ["核心", s.core_min, "min"], ["REM", s.rem_min, "min"],
+      ["清醒", s.awake_min, "min"], ["在床", s.in_bed_min, "min"], ["平均心率", s.avg_hr, "hr"],
+      ["呼吸率", s.resp_rate, "resp"], ["血氧", s.spo2, "spo2"]
+    ].filter(([, v]) => Number(v) > 0).map(([label, v, kind]) => {
+      let text = "—";
+      if (kind === "min") text = fmtMinutes(v);
+      else if (kind === "hr") text = `${Number(v)} 次/分`;
+      else if (kind === "resp") text = `${Number(v)} 次/分`;
+      else if (kind === "spo2") text = `${Number(v)}%`;
+      return `<div><span>${label}</span><strong>${text}</strong></div>`;
+    }).join("");
+    const label = s.date === today ? "昨晚" : "最近";
+    return `<div class="sleep-main">
+        <strong>${fmtMinutes(s.duration_min)}</strong>
+        <span>${esc(label)} · ${esc(s.date)}${Number(s.score) ? ` · 得分 ${Number(s.score)}` : ""}</span>
+      </div>
+      <div class="sleep-facts">${facts || `<div><span>时长</span><strong>${fmtMinutes(s.duration_min)}</strong></div>`}</div>`;
+  }
+
   function mealCard(meal) {
     const items = mealItems(meal);
     const chips = items.map((it) => {
@@ -276,6 +344,7 @@
     const weights = [...(data.weights || [])].sort((a, b) => a.date < b.date ? -1 : 1);
     const meals = data.meals || [];
     const exercises = data.exercises || [];
+    const sleeps = data.sleeps || [];
     const todayMeals = meals.filter((m) => m.date === today).sort((a, b) => MEAL_ORDER.indexOf(a.meal_type) - MEAL_ORDER.indexOf(b.meal_type));
     const todayExercises = exercises.filter((e) => e.date === today);
     const latestWeight = weights[weights.length - 1];
@@ -290,6 +359,7 @@
     const missingMeals = ["breakfast", "lunch", "dinner"].filter((t) => !todayMeals.some((m) => m.meal_type === t));
     const mealCount = new Set(todayMeals.map((m) => m.meal_type)).size;
     const latestExercise = exercises[0];
+    const latestSleep = sleeps[0];
 
     $("subtitle").textContent = weight
       ? `${weight.toFixed(1)} kg · ${Number(profile.height_cm)} cm · ${profile.age} 岁 · ${profile.sex === "female" ? "女" : "男"}`
@@ -319,6 +389,8 @@
 
     $("weightChart").innerHTML = weightSvg(weights, profile);
     $("calorieChart").innerHTML = calorieSvg(meals, exercises, profile);
+    $("sleepSummary").innerHTML = `<div class="sleep-summary">${sleepSummary(sleeps)}</div>`;
+    $("sleepChart").innerHTML = sleepSvg(sleeps);
 
     $("todayLabel").textContent = shortDate(today);
     $("todayMeals").innerHTML = todayMeals.length ? todayMeals.map(mealCard).join("") :
@@ -344,6 +416,7 @@
     if (todayMeals.length && todayProtein < proteinTarget && profile.sex === "male") tips.push(`已记录蛋白 ${todayProtein}g，目标 ${proteinTarget}g；晚餐优先鱼虾、鸡胸、瘦牛肉或豆腐。`);
     if (latestExercise) tips.push(`最近运动：${shortDate(latestExercise.date)} ${latestExercise.type} ${latestExercise.distance_km} km；运动后做 5–10 分钟小腿拉伸。`);
     else tips.push("今天还没有运动；饭后走 10 分钟，或安排一次 5 km 左右的快走。");
+    if (latestSleep && Number(latestSleep.duration_min) < 420) tips.push(`最近睡眠 ${fmtMinutes(latestSleep.duration_min)}，少于 7 小时；睡眠不足会影响食欲和恢复，尽量固定作息。`);
     tips.push("吃饭顺序：先蔬菜，再蛋白/脂肪，最后主食；含糖饮料、油炸糕点和零食尽量戒掉。");
     tips.push(`饮水目标 ${Number(profile.water_target_l) || 1.8} L；水果一拳放在白天；蛋黄每日不超过 1 个。`);
     $("tips").innerHTML = tips.map((t) => `<li>${esc(t)}</li>`).join("");
@@ -351,7 +424,8 @@
     const times = [
       ...weights.map((x) => x.created_at || 0),
       ...meals.map((x) => x.updated_at || x.created_at || 0),
-      ...exercises.map((x) => x.created_at || 0)
+      ...exercises.map((x) => x.created_at || 0),
+      ...sleeps.map((x) => x.updated_at || x.created_at || 0)
     ].filter(Boolean);
     $("lastUpdated").textContent = times.length ? `最近更新 ${dateTime(Math.max(...times))}` : "暂无记录";
     $("historyTable").innerHTML = historyTable(meals, exercises, weights);
