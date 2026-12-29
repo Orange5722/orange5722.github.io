@@ -14,7 +14,6 @@
 
   let data = null;
   let today = "";
-  let imageCache = new Map();
 
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -195,7 +194,6 @@
         <div class="meal-kcal">${Number(meal.kcal) || 0} <small>kcal</small></div>
       </div>
       <p class="meal-macros">蛋白 ${Number(meal.protein_g) || 0}g · 碳水 ${Number(meal.carbs_g) || 0}g · 脂肪 ${Number(meal.fat_g) || 0}g</p>
-      ${meal.has_image ? `<div class="meal-photo" data-meal-id="${meal.id}"><span class="photo-loading">读取照片…</span></div>` : ""}
       ${chips ? `<div class="chips">${chips}</div>` : ""}
       ${meal.note ? `<p class="meal-note">${esc(meal.note)}</p>` : ""}
     </article>`;
@@ -245,26 +243,6 @@
       </div>
       ${e.note ? `<p class="exercise-note">${esc(e.note)}</p>` : ""}
     </article>`;
-  }
-
-  async function loadMealImage(el) {
-    const id = el.getAttribute("data-meal-id");
-    if (!id) return;
-    try {
-      if (!imageCache.has(id)) {
-        const res = await fetch(`${API}/api/slimming/meal-image/${id}`, { headers: { Authorization: "Bearer " + token() } });
-        if (!res.ok) throw new Error("图片读取失败");
-        imageCache.set(id, URL.createObjectURL(await res.blob()));
-      }
-      const img = document.createElement("img");
-      img.alt = "餐食照片";
-      img.src = imageCache.get(id);
-      img.onload = () => { const loading = el.querySelector(".photo-loading"); if (loading) loading.remove(); };
-      el.appendChild(img);
-    } catch (e) {
-      const loading = el.querySelector(".photo-loading");
-      if (loading) loading.textContent = "照片读取失败";
-    }
   }
 
   function render() {
@@ -340,8 +318,6 @@
     ].filter(Boolean);
     $("lastUpdated").textContent = times.length ? `最近更新 ${dateTime(Math.max(...times))}` : "暂无记录";
     $("historyTable").innerHTML = historyTable(meals, exercises, weights);
-
-    document.querySelectorAll(".meal-photo").forEach(loadMealImage);
   }
 
   async function refresh() {
