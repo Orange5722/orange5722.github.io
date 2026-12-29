@@ -14,6 +14,8 @@
 
   let data = null;
   let today = "";
+  let imageCache = new Map();
+  let galleryLimit = 12;
 
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -194,6 +196,7 @@
         <div class="meal-kcal">${Number(meal.kcal) || 0} <small>kcal</small></div>
       </div>
       <p class="meal-macros">蛋白 ${Number(meal.protein_g) || 0}g · 碳水 ${Number(meal.carbs_g) || 0}g · 脂肪 ${Number(meal.fat_g) || 0}g</p>
+      ${meal.has_image ? `<div class="meal-photo" data-meal-id="${meal.id}"><span class="photo-loading">读取照片…</span></div>` : ""}
       ${chips ? `<div class="chips">${chips}</div>` : ""}
       ${meal.note ? `<p class="meal-note">${esc(meal.note)}</p>` : ""}
     </article>`;
@@ -245,6 +248,49 @@
     </article>`;
   }
 
+  function mealGallery(meals) {
+    const items = meals.filter((m) => m.has_image).slice(0, galleryLimit);
+    if (!items.length) return `<div class="missing-meals">还没有餐食照片。以后发送的餐食缩略图会保存在这里。</div>`;
+    return items.map((m) => `<figure class="gallery-item">
+      <div class="gallery-photo" data-meal-id="${m.id}"><span class="photo-loading">读取照片…</span></div>
+      <figcaption><b>${esc(shortDate(m.date))} · ${esc(mealLabel(m.meal_type))}</b><span>${Number(m.kcal) || 0} kcal</span></figcaption>
+    </figure>`).join("");
+  }
+
+  async function loadMealImage(el) {
+    const id = el.getAttribute("data-meal-id");
+    if (!id) return;
+    try {
+      if (!imageCache.has(id)) {
+        const res = await fetch(`${API}/api/slimming/meal-image/${id}`, { headers: { Authorization: "Bearer " + token() } });
+        if (!res.ok) throw new Error("图片读取失败");
+        imageCache.set(id, URL.createObjectURL(await res.blob()));
+      }
+      const img = document.createElement("img");
+      img.alt = "餐食照片";
+      img.src = imageCache.get(id);
+      img.onload = () => { const loading = el.querySelector(".photo-loading"); if (loading) loading.remove(); };
+      el.appendChild(img);
+    } catch (e) {
+      const loading = el.querySelector(".photo-loading");
+      if (loading) loading.textContent = "照片读取失败";
+    }
+  }
+
+  function goalInfo(weight, profile) {
+    if (!weight || !profile.target_weight_kg || !profile.target_date) return null;
+    const days = Math.ceil((Date.parse(profile.target_date + "T00:00:00+08:00") - Date.parse(today + "T00:00:00+08:00")) / 86400000);
+    const remaining = Math.max(0, weight - Number(profile.target_weight_kg));
+    const weeks = days / 7;
+    return {
+      target: Number(profile.target_weight_kg),
+      date: profile.target_date,
+      days,
+      remaining,
+      weekly: days > 0 ? remaining / weeks : null
+    };
+  }
+
   function render() {
     if (!data) return;
     const profile = data.profile || {};
@@ -280,6 +326,8 @@
       $("weightChange").textContent = weights.length ? "基线" : "--";
     }
     $("targetWeight").textContent = profile.target_weight_kg ? Number(profile.target_weight_kg).toFixed(1) + " kg" : "未设";
+    $("targetDate").textContent = profile.target_date || "";
+    const goal = goalInfo(weight, profile);
 
     $("todayIntake").textContent = todayMeals.length ? todayIntake : "--";
     $("intakeNote").textContent = todayMeals.length ? `目标 ${target} kcal · 蛋白 ${todayProtein}/${proteinTarget} g` : "今天还没有饮食记录";
@@ -302,6 +350,15 @@
       `<div class="missing-meals"><strong>还没有运动记录。</strong> 发来 Apple Watch 运动截图后会自动记录。</div>`;
 
     const tips = [];
+    if (goal && goal.weekly !== null) {
+      if (goal.weekly > 1.05) {
+        tips.push(`目标 ${goal.target}kg · ${goal.date} 还需 ${goal.remaining.toFixed(1)}kg、${goal.days} 天，约 ${goal.weekly.toFixed(1)}kg/周；高于常用安全速度 0.5–1kg/周，建议把该阶段目标先设到 91–94kg。`);
+      } else {
+        tips.push(`目标 ${goal.target}kg · ${goal.date} 还需 ${goal.remaining.toFixed(1)}kg、${goal.days} 天，约 ${goal.weekly.toFixed(1)}kg/周。`);
+      }
+    } else if (goal && goal.days <= 0) {
+      tips.push(`目标日期 ${goal.date} 已到；请更新目标体重或日期。`);
+    }
     if (!todayMeals.length) tips.push("今天还没有饮食记录；先拍早餐/午餐/晚餐，再判断今日缺口。");
     if (missingMeals.length && todayMeals.length) tips.push(`今天还缺 ${missingMeals.map(mealLabel).join("、")}，当前记录不完整。`);
     if (todayMeals.length && todayProtein < proteinTarget && profile.sex === "male") tips.push(`已记录蛋白 ${todayProtein}g，目标 ${proteinTarget}g；晚餐优先鱼虾、鸡胸、瘦牛肉或豆腐。`);
@@ -318,6 +375,12 @@
     ].filter(Boolean);
     $("lastUpdated").textContent = times.length ? `最近更新 ${dateTime(Math.max(...times))}` : "暂无记录";
     $("historyTable").innerHTML = historyTable(meals, exercises, weights);
+    const imageMeals = meals.filter((m) => m.has_image);
+    $("mealGallery").innerHTML = mealGallery(meals);
+    $("moreMeals").style.display = imageMeals.length > galleryLimit ? "" : "none";
+    $("moreMeals").textContent = imageMeals.length > galleryLimit ? `查看更早的餐食（还有 ${imageMeals.length - galleryLimit} 张）` : "查看更早的餐食";
+
+    document.querySelectorAll(".meal-photo, .gallery-photo").forEach(loadMealImage);
   }
 
   async function refresh() {
@@ -337,6 +400,7 @@
     $("setAge").value = p.age || 21;
     $("setSex").value = p.sex || "male";
     $("setTarget").value = p.target_weight_kg || "";
+    $("setTargetDate").value = p.target_date || "";
     $("setDaily").value = p.daily_target_kcal || 1900;
     $("setProtein").value = p.protein_target_g || 130;
     $("setWater").value = p.water_target_l || 1.8;
@@ -356,6 +420,7 @@
           age: Number($("setAge").value),
           sex: $("setSex").value,
           target_weight_kg: targetRaw === "" ? null : Number(targetRaw),
+          target_date: $("setTargetDate").value || null,
           daily_target_kcal: Number($("setDaily").value),
           protein_target_g: Number($("setProtein").value),
           water_target_l: Number($("setWater").value)
@@ -401,6 +466,7 @@
     $("settingsBtn").addEventListener("click", openSettings);
     $("logoutBtn").addEventListener("click", () => APS.logout());
     $("weightBtn").addEventListener("click", openWeight);
+    $("moreMeals").addEventListener("click", () => { galleryLimit += 12; render(); });
     $("saveSettingsBtn").addEventListener("click", saveSettings);
     $("saveWeightBtn").addEventListener("click", saveWeight);
     await refresh();

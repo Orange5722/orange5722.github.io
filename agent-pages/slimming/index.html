@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#173d33">
 <title>减脂记录 · Orange5722</title>
-<link rel="stylesheet" href="./style.css?v=3">
+<link rel="stylesheet" href="./style.css?v=5">
 </head>
 <body>
 <main class="wrap">
@@ -32,7 +32,7 @@
     <div class="hero-stats">
       <div><span>BMI</span><strong id="bmiValue">--</strong></div>
       <div><span>较基线</span><strong id="weightChange">--</strong></div>
-      <div><span>目标体重</span><strong id="targetWeight">--</strong></div>
+      <div><span>目标体重</span><strong id="targetWeight">--</strong><small id="targetDate">--</small></div>
     </div>
     <button class="weight-add" id="weightBtn" type="button">＋ 记录体重</button>
   </section>
@@ -124,6 +124,18 @@
     <div id="historyTable" class="history-wrap"></div>
   </section>
 
+  <section class="card gallery-card">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow">MEAL MEMORIES</p>
+        <h2>最近餐食</h2>
+      </div>
+      <span class="pill">压缩缩略图</span>
+    </div>
+    <div id="mealGallery" class="meal-gallery"></div>
+    <button id="moreMeals" class="btn btn-ghost gallery-more" type="button">查看更早的餐食</button>
+  </section>
+
   <section class="card tips-card">
     <div class="card-head">
       <div>
@@ -155,6 +167,7 @@
         <select id="setSex"><option value="male">男</option><option value="female">女</option></select>
       </label>
       <label>目标体重（kg）<input id="setTarget" type="number" min="35" max="250" step="0.1" placeholder="可留空"></label>
+      <label>目标日期<input id="setTargetDate" type="date"></label>
       <label>每日摄入目标（kcal）<input id="setDaily" type="number" min="1200" max="4000" step="10"></label>
       <label>蛋白质目标（g）<input id="setProtein" type="number" min="60" max="260" step="5"></label>
       <label>饮水目标（L）<input id="setWater" type="number" min="0.8" max="4" step="0.1"></label>
@@ -188,6 +201,6 @@
 
 <script src="/agent-pages/assets/nav.js?v=1" defer></script>
 <script src="/agent-pages/assets/auth.js"></script>
-<script src="./app.js?v=3"></script>
+<script src="./app.js?v=5"></script>
 </body>
 </html>
