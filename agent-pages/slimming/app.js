@@ -340,6 +340,7 @@
     }
     if (!todayMeals.length) tips.push("今天还没有饮食记录；先拍早餐/午餐/晚餐，再判断今日缺口。");
     if (missingMeals.length && todayMeals.length) tips.push(`今天还缺 ${missingMeals.map(mealLabel).join("、")}，当前记录不完整。`);
+    if (todayMeals.length && missingMeals.length === 0 && todayIntake < 1500) tips.push(`今日记录摄入仅 ${todayIntake} kcal，低于基础代谢/常规安全范围；即使想减脂也不建议长期这样，优先保证蛋白质和蔬菜。`);
     if (todayMeals.length && todayProtein < proteinTarget && profile.sex === "male") tips.push(`已记录蛋白 ${todayProtein}g，目标 ${proteinTarget}g；晚餐优先鱼虾、鸡胸、瘦牛肉或豆腐。`);
     if (latestExercise) tips.push(`最近运动：${shortDate(latestExercise.date)} ${latestExercise.type} ${latestExercise.distance_km} km；运动后做 5–10 分钟小腿拉伸。`);
     else tips.push("今天还没有运动；饭后走 10 分钟，或安排一次 5 km 左右的快走。");
