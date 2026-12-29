@@ -308,7 +308,7 @@
     $("todayExercise").textContent = todayExercises.length ? todayExercise : 0;
     $("exerciseNote").textContent = latestExercise ? `最近 ${shortDate(latestExercise.date)} · ${latestExercise.active_kcal} kcal` : "还没有运动记录";
     $("maintenance").textContent = maintenance || "--";
-    $("maintenanceNote").textContent = bmr ? `BMR ${bmr} kcal · 目标 ${target}` : "需要体重估算 BMR";
+    $("maintenanceNote").textContent = bmr ? `BMR ${bmr} · 目标缺口 ${Math.max(0, maintenance - target)} kcal` : "需要体重估算 BMR";
     $("mealCount").textContent = mealCount;
     $("mealCountNote").textContent = missingMeals.length ? `缺${missingMeals.map(mealLabel).join("、")}` : "三餐已记录";
 
