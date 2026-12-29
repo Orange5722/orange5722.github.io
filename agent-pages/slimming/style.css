@@ -83,8 +83,13 @@ h2{margin:2px 0 0;font-size:20px;line-height:1.2}
 .meal-kcal{font-weight:800;font-size:18px}
 .meal-name{margin:6px 0 2px;font-size:15px;font-weight:700}
 .meal-macros{color:var(--muted);font-size:11.5px;margin:0}
-.meal-photo{position:relative;margin-top:12px;border-radius:14px;overflow:hidden;background:#edf4f0;min-height:130px;max-height:230px}
+.meal-photo{position:relative;margin-top:12px;border-radius:14px;overflow:hidden;background:#edf4f0;min-height:130px;max-height:230px;cursor:zoom-in}
 .meal-photo img{display:block;width:100%;height:180px;object-fit:cover}
+.gallery-photo{cursor:zoom-in}
+.image-dialog{border:0;padding:0;margin:auto;width:min(92vw,1100px);max-width:92vw;max-height:92vh;background:transparent;overflow:visible;cursor:zoom-out}
+.image-dialog::backdrop{background:rgba(7,20,15,.82);backdrop-filter:blur(4px)}
+.image-dialog[open]{display:flex;align-items:center;justify-content:center}
+.image-dialog img{display:block;max-width:92vw;max-height:92vh;width:auto;height:auto;border-radius:14px;box-shadow:0 30px 90px rgba(0,0,0,.45);object-fit:contain}
 .photo-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
 .meal-note{margin:8px 0 0;color:var(--muted);font-size:10.5px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}

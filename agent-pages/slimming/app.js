@@ -446,6 +446,15 @@
     $("moreMeals").addEventListener("click", () => { galleryLimit += 12; render(); });
     $("saveSettingsBtn").addEventListener("click", saveSettings);
     $("saveWeightBtn").addEventListener("click", saveWeight);
+    const previewDialog = $("imagePreview");
+    document.addEventListener("click", (event) => {
+      const img = event.target.closest(".meal-photo img, .gallery-photo img");
+      if (!img) return;
+      $("imagePreviewImg").src = img.currentSrc || img.src;
+      $("imagePreviewImg").alt = img.alt || "餐食照片";
+      previewDialog.showModal();
+    });
+    previewDialog.addEventListener("click", () => previewDialog.close());
     await refresh();
   }
 
