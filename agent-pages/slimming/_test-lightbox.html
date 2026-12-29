@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#173d33">
+<title>减脂记录 · Orange5722</title>
+<link rel="stylesheet" href="./style.css?v=7">
+</head>
+<body>
+<main class="wrap">
+  <header class="topbar">
+    <div>
+      <p class="kicker">ORANGE5722 · PERSONAL LOG</p>
+      <h1>减脂记录 <span class="badge">仅管理员</span></h1>
+      <p class="subtitle" id="subtitle">正在读取云端记录…</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="refreshBtn" type="button">刷新</button>
+      <button class="btn" id="settingsBtn" type="button">设置</button>
+      <button class="btn btn-ghost" id="logoutBtn" type="button">退出</button>
+    </div>
+  </header>
+
+  <section class="hero" aria-label="体重概览">
+    <div class="hero-weight">
+      <p class="eyebrow">当前体重</p>
+      <div class="weight-line"><span id="weightValue">--</span><span class="unit">kg</span></div>
+      <p class="hero-meta" id="weightMeta">加载中</p>
+    </div>
+    <div class="hero-stats">
+      <div><span>BMI</span><strong id="bmiValue">--</strong></div>
+      <div><span>较基线</span><strong id="weightChange">--</strong></div>
+      <div><span>目标体重</span><strong id="targetWeight">--</strong><small id="targetDate">--</small></div>
+    </div>
+    <button class="weight-add" id="weightBtn" type="button">＋ 记录体重</button>
+  </section>
+
+  <section class="stat-grid" aria-label="今日摘要">
+    <article class="stat-card">
+      <p class="eyebrow">今日已记录摄入</p>
+      <div class="stat-value"><strong id="todayIntake">--</strong><span>kcal</span></div>
+      <p class="stat-note" id="intakeNote">加载中</p>
+    </article>
+    <article class="stat-card">
+      <p class="eyebrow">今日运动消耗</p>
+      <div class="stat-value"><strong id="todayExercise">--</strong><span>kcal</span></div>
+      <p class="stat-note" id="exerciseNote">加载中</p>
+    </article>
+    <article class="stat-card">
+      <p class="eyebrow">静息维持估算</p>
+      <div class="stat-value"><strong id="maintenance">--</strong><span>kcal</span></div>
+      <p class="stat-note" id="maintenanceNote">加载中</p>
+    </article>
+    <article class="stat-card">
+      <p class="eyebrow">今日记录完整度</p>
+      <div class="stat-value"><strong id="mealCount">--</strong><span>/ 3 餐</span></div>
+      <p class="stat-note" id="mealCountNote">加载中</p>
+    </article>
+  </section>
+
+  <section class="chart-grid">
+    <article class="card chart-card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">WEIGHT TREND</p>
+          <h2>体重趋势</h2>
+        </div>
+        <span class="pill" id="weightRange">近 30 天</span>
+      </div>
+      <div id="weightChart" class="chart"></div>
+    </article>
+    <article class="card chart-card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">ENERGY BALANCE</p>
+          <h2>摄入 / 运动趋势</h2>
+        </div>
+        <span class="pill">近 14 天</span>
+      </div>
+      <div id="calorieChart" class="chart"></div>
+      <div class="legend">
+        <span><i class="dot dot-intake"></i>摄入</span>
+        <span><i class="dot dot-exercise"></i>运动消耗</span>
+        <span><i class="line-target"></i>目标</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="content-grid">
+    <article class="card meals-card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">TODAY'S PLATE</p>
+          <h2>今天的餐食</h2>
+        </div>
+        <span class="date-chip" id="todayLabel">--</span>
+      </div>
+      <div id="todayMeals" class="meal-list"></div>
+      <div id="missingMeals" class="missing-meals"></div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">MOVEMENT</p>
+          <h2>最近运动</h2>
+        </div>
+        <span class="pill">Apple Watch</span>
+      </div>
+      <div id="exerciseList" class="exercise-list"></div>
+    </article>
+  </section>
+
+  <section class="card history-card">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow">RECENT LOG</p>
+        <h2>最近记录</h2>
+      </div>
+      <span class="pill">按日期倒序</span>
+    </div>
+    <div id="historyTable" class="history-wrap"></div>
+  </section>
+
+  <section class="card gallery-card">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow">MEAL MEMORIES</p>
+        <h2>最近餐食</h2>
+      </div>
+      <span class="pill">压缩缩略图</span>
+    </div>
+    <div id="mealGallery" class="meal-gallery"></div>
+    <button id="moreMeals" class="btn btn-ghost gallery-more" type="button">查看更早的餐食</button>
+  </section>
+
+  <section class="card tips-card">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow">NEXT STEP</p>
+        <h2>今天的提醒</h2>
+      </div>
+      <span class="pill">根据今日记录生成</span>
+    </div>
+    <ul id="tips" class="tips"></ul>
+    <p class="disclaimer">热量来自图片估算，误差约 ±15%；运动数据来自 Apple Watch。餐食缩略图存于 GitHub images 仓库并经 jsDelivr 访问，D1 只存文字/JSON 和图片 URL；运动截图不保存。仅做个人记录，不构成医疗建议。</p>
+  </section>
+
+  <footer class="footer">
+    <span id="lastUpdated">--</span>
+    <span>数据来自 Cloudflare D1 · 仅管理员可见</span>
+  </footer>
+</main>
+
+<dialog id="settingsDialog" class="dialog">
+  <form method="dialog" id="settingsForm">
+    <div class="dialog-head">
+      <h2>个人设置</h2>
+      <button class="icon-btn" value="cancel" aria-label="关闭" type="submit">×</button>
+    </div>
+    <div class="form-grid">
+      <label>身高（cm）<input id="setHeight" type="number" min="120" max="220" step="0.1"></label>
+      <label>年龄<input id="setAge" type="number" min="12" max="90" step="1"></label>
+      <label>性别
+        <select id="setSex"><option value="male">男</option><option value="female">女</option></select>
+      </label>
+      <label>目标体重（kg）<input id="setTarget" type="number" min="35" max="250" step="0.1" placeholder="可留空"></label>
+      <label>目标日期<input id="setTargetDate" type="date"></label>
+      <label>每日摄入目标（kcal）<input id="setDaily" type="number" min="1200" max="4000" step="10"></label>
+      <label>蛋白质目标（g）<input id="setProtein" type="number" min="60" max="260" step="5"></label>
+      <label>饮水目标（L）<input id="setWater" type="number" min="0.8" max="4" step="0.1"></label>
+    </div>
+    <div class="dialog-actions">
+      <span id="settingsMsg" class="form-msg"></span>
+      <button class="btn btn-ghost" value="cancel" type="submit">取消</button>
+      <button class="btn btn-primary" id="saveSettingsBtn" type="button">保存设置</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="weightDialog" class="dialog">
+  <form method="dialog" id="weightForm">
+    <div class="dialog-head">
+      <h2>记录体重</h2>
+      <button class="icon-btn" value="cancel" aria-label="关闭" type="submit">×</button>
+    </div>
+    <div class="form-grid two">
+      <label>日期<input id="weightDate" type="date"></label>
+      <label>体重（kg）<input id="weightInput" type="number" min="30" max="300" step="0.1" required></label>
+    </div>
+    <label class="full">备注<input id="weightNote" type="text" maxlength="200" placeholder="如：早晨空腹"></label>
+    <div class="dialog-actions">
+      <span id="weightMsg" class="form-msg"></span>
+      <button class="btn btn-ghost" value="cancel" type="submit">取消</button>
+      <button class="btn btn-primary" id="saveWeightBtn" type="button">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="imagePreview" class="image-dialog" aria-label="图片预览">
+  <img id="imagePreviewImg" alt="餐食大图">
+</dialog>
+
+<script src="/agent-pages/assets/nav.js?v=1" defer></script>
+<script src="/agent-pages/assets/auth.js"></script>
+<script src="./app.js?v=7"></script>
+<script>setTimeout(function(){var i=document.querySelector('.gallery-photo img, .meal-photo img'); if(i) i.click();},2200);</script>
+</body>
+</html>
