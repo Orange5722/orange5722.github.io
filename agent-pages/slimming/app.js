@@ -193,13 +193,27 @@
     const days = [];
     for (let i = 13; i >= 0; i--) days.push(addDays(today, -i));
     const byDay = {};
-    for (const d of days) byDay[d] = 0;
-    for (const s of sleeps) if (byDay[s.date] !== undefined) byDay[s.date] = Number(s.duration_min) || 0;
-    if (!Object.values(byDay).some((v) => v > 0)) return emptyChart("还没有近 14 晚的睡眠记录。");
-    const W = 560, H = 210, padL = 44, padR = 14, padT = 18, padB = 30;
-    const maxVal = Math.max(540, ...Object.values(byDay));
+    for (const s of sleeps) if (days.includes(s.date)) byDay[s.date] = s;
+    if (!Object.keys(byDay).length) return emptyChart("还没有近 14 晚的睡眠记录。");
+    const W = 560, H = 230, padL = 44, padR = 34, padT = 18, padB = 32;
+    const stageDefs = [
+      ["deep_min", "深睡", "#5a58b7"],
+      ["core_min", "核心", "#3d8dd8"],
+      ["rem_min", "REM", "#54c2cf"],
+      ["other", "其他", "#c9d7d1"]
+    ];
+    const nightData = days.map((d) => {
+      const s = byDay[d];
+      if (!s) return { date: d, total: 0, stages: {}, score: null };
+      const deep = Number(s.deep_min) || 0, core = Number(s.core_min) || 0, rem = Number(s.rem_min) || 0;
+      const duration = Number(s.duration_min) || 0;
+      const other = Math.max(0, duration - deep - core - rem);
+      return { date: d, total: deep + core + rem + other, stages: { deep_min: deep, core_min: core, rem_min: rem, other }, score: Number(s.score) || null };
+    });
+    const maxVal = Math.max(540, ...nightData.map((n) => n.total));
     const yMax = Math.ceil(maxVal / 60) * 60;
     const y = (v) => padT + (1 - v / yMax) * (H - padT - padB);
+    const scoreY = (v) => padT + (1 - Math.max(0, Math.min(100, v)) / 100) * (H - padT - padB);
     const groupW = (W - padL - padR) / days.length;
     const barW = Math.max(10, groupW * 0.52);
     let grid = "";
@@ -208,23 +222,43 @@
       grid += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#e8f0eb" stroke-width="1"/>`;
       grid += `<text x="${padL - 7}" y="${yy + 4}" text-anchor="end" font-size="10" fill="#86a094">${Math.round(v / 60)}h</text>`;
     }
+    [0, 50, 100].forEach((v) => {
+      grid += `<text x="${W - padR + 6}" y="${scoreY(v) + 4}" text-anchor="start" font-size="9.5" fill="#c38d73">${v}</text>`;
+    });
     const targetY = y(Math.min(420, yMax));
     const targetLine = targetY >= padT && targetY <= H - padB
       ? `<line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#8fa99c" stroke-width="1.2" stroke-dasharray="5 5"/>`
       : "";
     let bars = "";
-    days.forEach((d, i) => {
-      const v = byDay[d];
-      if (!v) return;
+    nightData.forEach((n, i) => {
+      if (!n.total) return;
       const cx = padL + groupW * i + groupW / 2;
-      bars += `<rect x="${cx - barW / 2}" y="${y(v)}" width="${barW}" height="${Math.max(1, y(0) - y(v))}" rx="3" fill="#7f91c8" opacity=".88"><title>${esc(d)} ${fmtMinutes(v)}</title></rect>`;
+      let base = 0;
+      for (const [key, label, color] of stageDefs) {
+        const value = n.stages[key] || 0;
+        if (value <= 0) continue;
+        const y1 = y(base), y2 = y(base + value);
+        bars += `<rect x="${cx - barW / 2}" y="${y2}" width="${barW}" height="${Math.max(1, y1 - y2)}" rx="1.5" fill="${color}" opacity=".95"><title>${esc(n.date)} ${label} ${fmtMinutes(value)}</title></rect>`;
+        base += value;
+      }
     });
+    let scoreLine = "";
+    const points = nightData.filter((n) => n.score !== null).map((n, i) => {
+      const index = days.indexOf(n.date);
+      const cx = padL + groupW * index + groupW / 2;
+      return { x: cx, y: scoreY(n.score), score: n.score, date: n.date };
+    });
+    if (points.length) {
+      const path = points.map((p) => `${p.x},${p.y}`).join(" ");
+      scoreLine = `<polyline points="${path}" fill="none" stroke="#e58a55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` +
+        points.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="2.7" fill="#fff" stroke="#e58a55" stroke-width="1.8"><title>${esc(p.date)} 评分 ${p.score}</title></circle>`).join("");
+    }
     const labels = days.map((d, i) => {
       if (i % 2 !== 0 && i !== days.length - 1) return "";
       const cx = padL + groupW * i + groupW / 2;
       return `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="9.5" fill="#86a094">${esc(shortDate(d).replace("月", "/").replace("日", ""))}</text>`;
     }).join("");
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="睡眠趋势">${grid}${targetLine}${bars}${labels}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="睡眠时长与评分趋势">${grid}${targetLine}${bars}${scoreLine}${labels}</svg>`;
   }
 
   function sleepSummary(sleeps) {

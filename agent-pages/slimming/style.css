@@ -38,8 +38,8 @@ h2{margin:2px 0 0;font-size:20px;line-height:1.2}
 .btn-primary:hover{background:#185b49}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .hero{position:relative;display:grid;grid-template-columns:1.25fr .95fr;gap:20px;padding:28px 30px;margin-bottom:16px;border-radius:26px;color:#fff;background:linear-gradient(135deg,#144c3c,#1f735b 62%,#2b8a6c);box-shadow:0 25px 50px rgba(20,65,51,.19);overflow:hidden}
-.hero:after{content:"";position:absolute;right:-70px;top:-110px;width:320px;height:320px;border:1px solid rgba(255,255,255,.16);border-radius:50%}
-.hero:before{content:"";position:absolute;right:70px;bottom:-180px;width:330px;height:330px;border:1px solid rgba(255,255,255,.12);border-radius:50%}
+.hero:after{content:"";position:absolute;right:-70px;top:-110px;width:320px;height:320px;border:1px solid rgba(255,255,255,.16);border-radius:50%;pointer-events:none}
+.hero:before{content:"";position:absolute;right:70px;bottom:-180px;width:330px;height:330px;border:1px solid rgba(255,255,255,.12);border-radius:50%;pointer-events:none}
 .hero-weight,.hero-stats{position:relative;z-index:1}
 .hero .eyebrow{color:rgba(255,255,255,.68)}
 .weight-line{display:flex;align-items:baseline;gap:10px;margin:7px 0 4px}
@@ -51,7 +51,7 @@ h2{margin:2px 0 0;font-size:20px;line-height:1.2}
 .hero-stats span{display:block;color:rgba(255,255,255,.65);font-size:11px}
 .hero-stats strong{display:block;margin-top:5px;font-size:19px;font-weight:800;letter-spacing:-.02em}
 .hero-stats small{display:block;margin-top:3px;color:rgba(255,255,255,.66);font-size:10px;line-height:1.1}
-.weight-add{position:static;grid-column:1/-1;justify-self:start;align-self:end;margin-top:2px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer}
+.weight-add{position:relative;z-index:2;grid-column:1/-1;justify-self:start;align-self:end;margin-top:2px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;touch-action:manipulation}
 .weight-add:hover{background:rgba(255,255,255,.17)}
 .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
 .stat-card,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -69,12 +69,18 @@ h2{margin:2px 0 0;font-size:20px;line-height:1.2}
 .chart{min-height:220px}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
 .empty-chart{display:flex;min-height:190px;align-items:center;justify-content:center;border:1px dashed #d7e5dd;border-radius:15px;background:#fbfdfc;color:var(--muted);text-align:center;font-size:12px;padding:20px}
-.legend{display:flex;gap:16px;align-items:center;margin-top:7px;color:var(--muted);font-size:11px}
+.legend{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:7px;color:var(--muted);font-size:11px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:3px}
 .dot-intake{background:var(--green-2)}
 .dot-exercise{background:var(--orange)}
 .line-target{display:inline-block;width:18px;height:0;border-top:2px dashed #91a9a0}
+.line-score{display:inline-block;width:18px;height:0;border-top:2px solid #e58a55}
+.dot-deep{background:#5a58b7}
+.dot-core{background:#3d8dd8}
+.dot-rem{background:#54c2cf}
+.dot-other{background:#c9d7d1}
+.sleep-legend{margin-top:10px;gap:14px}
 .meals-card{padding-bottom:18px}
 .meal-list{display:grid;gap:12px}
 .meal-card{border:1px solid #e2ece7;border-radius:18px;background:#fbfdfc;padding:15px}
