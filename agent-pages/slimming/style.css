@@ -126,6 +126,15 @@ h2{margin:2px 0 0;font-size:20px;line-height:1.2}
 .sleep-facts div{padding:10px 12px;border:1px solid #e0ece6;border-radius:13px;background:#f7fbf9}
 .sleep-facts span{display:block;color:var(--muted);font-size:10.5px}
 .sleep-facts strong{display:block;margin-top:4px;font-size:15px;color:#315d4e}
+.water-card{margin-bottom:16px}
+.water-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:4px 0 12px}
+.water-total strong{display:block;font-size:32px;line-height:1;letter-spacing:-.04em;color:#24647a}
+.water-total span{display:block;margin-top:6px;color:var(--muted);font-size:11.5px}
+.water-actions{display:flex;gap:8px;flex-wrap:wrap}
+.water-btn{background:#f1fafd;border-color:#d2e8ef;color:#24647a}
+.water-btn:hover{background:#e4f4fa;border-color:#b9dce8}
+.water-prompt{margin:0 0 10px;font-size:15px;color:#315d4e;line-height:1.5}
+.water-prompt strong{color:#24647a}
 .gallery-card{margin-bottom:16px}
 .meal-gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .gallery-item{margin:0;min-width:0}

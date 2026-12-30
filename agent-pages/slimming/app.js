@@ -15,6 +15,8 @@
   let data = null;
   let today = "";
   let galleryLimit = 12;
+  let pendingWaterAmount = 0;
+  let waterManualMode = false;
 
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -207,6 +209,16 @@
     return h ? `${h}h ${m}m` : `${m}m`;
   }
 
+  function formatWater(ml) {
+    const n = Math.round(Number(ml) || 0);
+    if (!n) return "0mL";
+    if (n >= 1000) {
+      const l = n / 1000;
+      return `${Number.isInteger(l) ? l : l.toFixed(2).replace(/0+$/, "").replace(/\.$/, "")}L`;
+    }
+    return `${n}mL`;
+  }
+
   function sleepSvg(sleeps) {
     const days = [];
     for (let i = 13; i >= 0; i--) days.push(addDays(today, -i));
@@ -304,6 +316,44 @@
       <div class="sleep-facts">${facts.join("") || `<div><span>时长</span><strong>${fmtMinutes(s.duration_min)}</strong></div>`}</div>`;
   }
 
+  function waterSvg(waters, profile) {
+    const days = [];
+    for (let i = 13; i >= 0; i--) days.push(addDays(today, -i));
+    const byDay = {};
+    for (const d of days) byDay[d] = 0;
+    for (const w of waters) if (byDay[w.date] !== undefined) byDay[w.date] += Number(w.amount_ml) || 0;
+    if (!Object.values(byDay).some((v) => v > 0)) return emptyChart("还没有近 14 天的饮水记录。");
+    const W = 560, H = 210, padL = 44, padR = 54, padT = 18, padB = 30;
+    const targetMl = (Number(profile.water_target_l) || 1.8) * 1000;
+    const maxVal = Math.max(2000, targetMl, ...Object.values(byDay));
+    const yMax = Math.ceil(maxVal / 600) * 600;
+    const y = (v) => padT + (1 - v / yMax) * (H - padT - padB);
+    const groupW = (W - padL - padR) / days.length;
+    const barW = Math.max(10, groupW * 0.5);
+    let grid = "";
+    for (let i = 0; i <= 3; i++) {
+      const v = yMax * i / 3, yy = y(v);
+      grid += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#e8f0eb" stroke-width="1"/>`;
+      grid += `<text x="${padL - 7}" y="${yy + 4}" text-anchor="end" font-size="10" fill="#86a094">${formatWater(v)}</text>`;
+    }
+    const targetY = y(targetMl);
+    const targetLine = `<line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#8fa99c" stroke-width="1.4" stroke-dasharray="5 5"/>` +
+      `<text x="${W - 2}" y="${targetY - 6}" text-anchor="end" font-size="10" fill="#8ba196">目标 ${formatWater(targetMl)}</text>`;
+    let bars = "";
+    days.forEach((d, i) => {
+      const v = byDay[d];
+      if (!v) return;
+      const cx = padL + groupW * i + groupW / 2;
+      bars += `<rect x="${cx - barW / 2}" y="${y(v)}" width="${barW}" height="${Math.max(1, y(0) - y(v))}" rx="3" fill="#4ba8c9" opacity=".9"><title>${esc(d)} 饮水 ${formatWater(v)}</title></rect>`;
+    });
+    const labels = days.map((d, i) => {
+      if (i % 2 !== 0 && i !== days.length - 1) return "";
+      const cx = padL + groupW * i + groupW / 2;
+      return `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="9.5" fill="#86a094">${esc(shortDate(d).replace("月", "/").replace("日", ""))}</text>`;
+    }).join("");
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="饮水趋势">${grid}${targetLine}${bars}${labels}</svg>`;
+  }
+
   function mealCard(meal) {
     const items = mealItems(meal);
     const chips = items.map((it) => {
@@ -399,12 +449,14 @@
     const meals = data.meals || [];
     const exercises = data.exercises || [];
     const sleeps = data.sleeps || [];
+    const waters = data.waters || [];
     const todayMeals = meals.filter((m) => m.date === today).sort((a, b) => MEAL_ORDER.indexOf(a.meal_type) - MEAL_ORDER.indexOf(b.meal_type));
     const todayExercises = exercises.filter((e) => e.date === today);
     const latestWeight = weights[weights.length - 1];
     const todayIntake = sum(todayMeals, "kcal");
     const todayProtein = sum(todayMeals, "protein_g");
     const todayExercise = sum(todayExercises, "active_kcal");
+    const todayWater = sum(waters.filter((w) => w.date === today), "amount_ml");
     const weight = latestWeight ? Number(latestWeight.weight_kg) : null;
     const bmr = weight ? calcBmr(profile, weight) : null;
     const maintenance = bmr ? Math.round(bmr * 1.2) : null;
@@ -447,6 +499,9 @@
     $("calorieChart").innerHTML = calorieSvg(meals, exercises, profile, maintenance, firstDataDate);
     $("sleepSummary").innerHTML = `<div class="sleep-summary">${sleepSummary(sleeps)}</div>`;
     $("sleepChart").innerHTML = sleepSvg(sleeps);
+    $("waterTarget").textContent = `目标 ${formatWater((Number(profile.water_target_l) || 1.8) * 1000)}`;
+    $("waterToday").textContent = formatWater(todayWater);
+    $("waterChart").innerHTML = waterSvg(waters, profile);
 
     $("todayLabel").textContent = shortDate(today);
     $("todayMeals").innerHTML = todayMeals.length ? todayMeals.map(mealCard).join("") :
@@ -481,7 +536,8 @@
       ...weights.map((x) => x.created_at || 0),
       ...meals.map((x) => x.updated_at || x.created_at || 0),
       ...exercises.map((x) => x.created_at || 0),
-      ...sleeps.map((x) => x.updated_at || x.created_at || 0)
+      ...sleeps.map((x) => x.updated_at || x.created_at || 0),
+      ...waters.map((x) => x.created_at || 0)
     ].filter(Boolean);
     $("lastUpdated").textContent = times.length ? `最近更新 ${dateTime(Math.max(...times))}` : "暂无记录";
     $("historyTable").innerHTML = historyTable(meals, exercises, weights);
@@ -566,6 +622,54 @@
     }
   }
 
+  function updateWaterPrompt() {
+    if (!waterManualMode) return;
+    const amount = Math.round(Number($("waterInput").value) || 0);
+    $("waterPrompt").innerHTML = amount > 0
+      ? `确认添加 <strong>${esc(formatWater(amount))}</strong> 饮水记录？`
+      : "请输入饮水量后确认添加饮水记录";
+  }
+
+  function openWaterDialog(amount, manual) {
+    pendingWaterAmount = amount;
+    waterManualMode = !!manual;
+    $("waterManualWrap").classList.toggle("hidden", !waterManualMode);
+    $("waterInput").value = "";
+    $("waterMsg").textContent = "";
+    $("waterMsg").className = "form-msg";
+    if (waterManualMode) {
+      updateWaterPrompt();
+    } else {
+      $("waterPrompt").innerHTML = `确认添加 <strong>${esc(formatWater(amount))}</strong> 饮水记录？`;
+    }
+    $("waterDialog").showModal();
+    if (waterManualMode) setTimeout(() => $("waterInput").focus(), 50);
+  }
+
+  async function confirmWater() {
+    const amount = waterManualMode ? Math.round(Number($("waterInput").value) || 0) : pendingWaterAmount;
+    const msg = $("waterMsg");
+    if (!amount || amount < 1 || amount > 5000) {
+      msg.className = "form-msg";
+      msg.textContent = "请输入 1–5000 mL 之间的饮水量";
+      return;
+    }
+    msg.className = "form-msg";
+    msg.textContent = "添加中…";
+    try {
+      await api("/api/slimming/water", {
+        method: "POST",
+        body: { date: today, amount_ml: amount }
+      });
+      msg.className = "form-msg ok";
+      msg.textContent = "已添加";
+      $("waterDialog").close();
+      await refresh();
+    } catch (e) {
+      msg.textContent = e.message;
+    }
+  }
+
   async function boot() {
     today = todayString();
     const ok = await APS.requireAdmin();
@@ -577,6 +681,13 @@
     $("moreMeals").addEventListener("click", () => { galleryLimit += 12; render(); });
     $("saveSettingsBtn").addEventListener("click", saveSettings);
     $("saveWeightBtn").addEventListener("click", saveWeight);
+    document.querySelectorAll("[data-water]").forEach((btn) => {
+      btn.addEventListener("click", () => openWaterDialog(Number(btn.dataset.water), false));
+    });
+    $("waterManualBtn").addEventListener("click", () => openWaterDialog(0, true));
+    $("waterInput").addEventListener("input", updateWaterPrompt);
+    $("waterForm").addEventListener("submit", (event) => event.preventDefault());
+    $("confirmWaterBtn").addEventListener("click", confirmWater);
     const previewDialog = $("imagePreview");
     document.addEventListener("click", (event) => {
       const img = event.target.closest(".meal-photo img, .gallery-photo img");

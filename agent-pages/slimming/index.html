@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#173d33">
 <title>减脂记录 · Orange5722</title>
-<link rel="stylesheet" href="./style.css?v=13">
+<link rel="stylesheet" href="./style.css?v=16">
 </head>
 <body>
 <main class="wrap">
@@ -137,6 +137,25 @@
     </div>
   </section>
 
+  <section class="card water-card">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow">WATER</p>
+        <h2>饮水</h2>
+      </div>
+      <span class="pill" id="waterTarget">目标 1.8L</span>
+    </div>
+    <div class="water-top">
+      <div class="water-total"><strong id="waterToday">0mL</strong><span>今日饮水</span></div>
+      <div class="water-actions">
+        <button class="btn water-btn" type="button" data-water="1500">1.5L</button>
+        <button class="btn water-btn" type="button" data-water="350">350mL</button>
+        <button class="btn water-btn" type="button" id="waterManualBtn">手动输入</button>
+      </div>
+    </div>
+    <div id="waterChart" class="chart"></div>
+  </section>
+
   <section class="card history-card">
     <div class="card-head">
       <div>
@@ -223,12 +242,28 @@
   </form>
 </dialog>
 
+<dialog id="waterDialog" class="dialog">
+  <form method="dialog" id="waterForm">
+    <div class="dialog-head">
+      <h2>饮水记录</h2>
+      <button class="icon-btn" value="cancel" aria-label="关闭" type="submit">×</button>
+    </div>
+    <p id="waterPrompt" class="water-prompt">确认添加饮水记录？</p>
+    <label id="waterManualWrap" class="full hidden">饮水量（mL）<input id="waterInput" type="number" min="1" max="5000" step="50" placeholder="例如 350"></label>
+    <div class="dialog-actions">
+      <span id="waterMsg" class="form-msg"></span>
+      <button class="btn btn-ghost" value="cancel" type="submit">取消</button>
+      <button class="btn btn-primary" id="confirmWaterBtn" type="button">确认添加</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="imagePreview" class="image-dialog" aria-label="图片预览">
   <img id="imagePreviewImg" alt="餐食大图">
 </dialog>
 
 <script src="/agent-pages/assets/nav.js?v=1" defer></script>
 <script src="/agent-pages/assets/auth.js"></script>
-<script src="./app.js?v=15"></script>
+<script src="./app.js?v=16"></script>
 </body>
 </html>
