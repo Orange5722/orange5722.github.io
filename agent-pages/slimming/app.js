@@ -134,7 +134,7 @@
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="体重趋势">${grid}${targetLine}${path}${dots}${labels}</svg>`;
   }
 
-  function calorieSvg(meals, exercises, profile, maintenance) {
+  function calorieSvg(meals, exercises, profile, maintenance, firstDataDate) {
     const days = [];
     for (let i = 13; i >= 0; i--) days.push(addDays(today, -i));
     const intakeByDay = {}, exerciseByDay = {};
@@ -185,7 +185,7 @@
         bars += `<rect x="${ix}" y="${y(intakeBase + value)}" width="${barW}" height="${Math.max(1, y(intakeBase) - y(intakeBase + value))}" rx="2" fill="${intakeColors[type]}" opacity=".92"><title>${esc(d)} ${type === "breakfast" ? "早餐" : type === "lunch" ? "午餐" : "晚餐"} ${value} kcal</title></rect>`;
         intakeBase += value;
       }
-      if (base > 0) {
+      if (base > 0 && (!firstDataDate || d >= firstDataDate)) {
         bars += `<rect x="${ex}" y="${y(base)}" width="${barW}" height="${Math.max(1, y(0) - y(base))}" rx="2" fill="#c7d9d1" opacity=".95"><title>${esc(d)} 基本消耗 ${base} kcal</title></rect>`;
       }
       if (exerciseByDay[d] > 0) {
@@ -414,6 +414,8 @@
     const mealCount = new Set(todayMeals.map((m) => m.meal_type)).size;
     const latestExercise = exercises[0];
     const latestSleep = sleeps[0];
+    const firstDataDate = [...weights.map((w) => w.date), ...meals.map((m) => m.date), ...exercises.map((e) => e.date)]
+      .filter(Boolean).sort()[0] || "";
 
     $("subtitle").textContent = weight
       ? `${weight.toFixed(1)} kg · ${Number(profile.height_cm)} cm · ${profile.age} 岁 · ${profile.sex === "female" ? "女" : "男"}`
@@ -442,7 +444,7 @@
     $("mealCountNote").textContent = missingMeals.length ? `缺${missingMeals.map(mealLabel).join("、")}` : "三餐已记录";
 
     $("weightChart").innerHTML = weightSvg(weights, profile);
-    $("calorieChart").innerHTML = calorieSvg(meals, exercises, profile, maintenance);
+    $("calorieChart").innerHTML = calorieSvg(meals, exercises, profile, maintenance, firstDataDate);
     $("sleepSummary").innerHTML = `<div class="sleep-summary">${sleepSummary(sleeps)}</div>`;
     $("sleepChart").innerHTML = sleepSvg(sleeps);
 
