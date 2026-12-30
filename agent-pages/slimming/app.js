@@ -134,22 +134,33 @@
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="体重趋势">${grid}${targetLine}${path}${dots}${labels}</svg>`;
   }
 
-  function calorieSvg(meals, exercises, profile) {
+  function calorieSvg(meals, exercises, profile, maintenance) {
     const days = [];
     for (let i = 13; i >= 0; i--) days.push(addDays(today, -i));
     const intakeByDay = {}, exerciseByDay = {};
-    for (const d of days) { intakeByDay[d] = 0; exerciseByDay[d] = 0; }
-    for (const m of meals) if (intakeByDay[m.date] !== undefined) intakeByDay[m.date] += Number(m.kcal) || 0;
+    for (const d of days) {
+      intakeByDay[d] = { breakfast: 0, lunch: 0, dinner: 0, total: 0 };
+      exerciseByDay[d] = 0;
+    }
+    for (const m of meals) {
+      if (!intakeByDay[m.date]) continue;
+      const type = m.meal_type === "breakfast" ? "breakfast" : m.meal_type === "lunch" ? "lunch" : "dinner";
+      intakeByDay[m.date][type] += Number(m.kcal) || 0;
+      intakeByDay[m.date].total += Number(m.kcal) || 0;
+    }
     for (const e of exercises) if (exerciseByDay[e.date] !== undefined) exerciseByDay[e.date] += Number(e.active_kcal) || 0;
-    const hasData = meals.some((m) => intakeByDay[m.date] !== undefined) || exercises.some((e) => exerciseByDay[e.date] !== undefined);
+    const base = Number(maintenance) || 0;
+    const hasData = meals.some((m) => intakeByDay[m.date] !== undefined) || exercises.some((e) => exerciseByDay[e.date] !== undefined) || base > 0;
     if (!hasData) return emptyChart("还没有近 14 天的饮食或运动记录。");
-    const W = 560, H = 230, padL = 40, padR = 12, padT = 18, padB = 32;
+    const W = 560, H = 230, padL = 40, padR = 54, padT = 18, padB = 32;
     const target = Number(profile.daily_target_kcal) || 0;
-    const maxVal = Math.max(2000, target, ...Object.values(intakeByDay), ...Object.values(exerciseByDay));
+    const expenditureByDay = days.map((d) => base + exerciseByDay[d]);
+    const maxVal = Math.max(2000, target, ...days.map((d) => intakeByDay[d].total), ...expenditureByDay);
     const yMax = Math.ceil(maxVal / 500) * 500;
     const y = (v) => padT + (1 - v / yMax) * (H - padT - padB);
     const groupW = (W - padL - padR) / days.length;
     const barW = Math.max(4, groupW * 0.27);
+    const intakeColors = { breakfast: "#e7b85c", lunch: "#49a17f", dinner: "#6f82c4" };
     let grid = "";
     for (let i = 0; i <= 4; i++) {
       const v = yMax * i / 4, yy = y(v);
@@ -160,18 +171,25 @@
     if (target) {
       const ty = y(target);
       targetLine = `<line x1="${padL}" y1="${ty}" x2="${W - padR}" y2="${ty}" stroke="#8fa99c" stroke-width="1.4" stroke-dasharray="5 5"/>` +
-        `<text x="${W - padR}" y="${ty - 6}" text-anchor="end" font-size="10" fill="#8ba196">目标 ${target}</text>`;
+        `<text x="${W - 2}" y="${ty - 6}" text-anchor="end" font-size="10" fill="#8ba196">目标 ${target}</text>`;
     }
     let bars = "";
     days.forEach((d, i) => {
       const cx = padL + groupW * i + groupW / 2;
-      const iv = intakeByDay[d], ev = exerciseByDay[d];
+      const day = intakeByDay[d];
       const ix = cx - barW - 1, ex = cx + 1;
-      if (iv > 0) {
-        bars += `<rect x="${ix}" y="${y(iv)}" width="${barW}" height="${Math.max(1, y(0) - y(iv))}" rx="2.5" fill="#3b9278" opacity=".88"><title>${esc(d)} 摄入 ${iv} kcal</title></rect>`;
+      let intakeBase = 0;
+      for (const type of ["breakfast", "lunch", "dinner"]) {
+        const value = day[type];
+        if (value <= 0) continue;
+        bars += `<rect x="${ix}" y="${y(intakeBase + value)}" width="${barW}" height="${Math.max(1, y(intakeBase) - y(intakeBase + value))}" rx="2" fill="${intakeColors[type]}" opacity=".92"><title>${esc(d)} ${type === "breakfast" ? "早餐" : type === "lunch" ? "午餐" : "晚餐"} ${value} kcal</title></rect>`;
+        intakeBase += value;
       }
-      if (ev > 0) {
-        bars += `<rect x="${ex}" y="${y(ev)}" width="${barW}" height="${Math.max(1, y(0) - y(ev))}" rx="2.5" fill="#d87a5a" opacity=".85"><title>${esc(d)} 运动 ${ev} kcal</title></rect>`;
+      if (base > 0) {
+        bars += `<rect x="${ex}" y="${y(base)}" width="${barW}" height="${Math.max(1, y(0) - y(base))}" rx="2" fill="#c7d9d1" opacity=".95"><title>${esc(d)} 基本消耗 ${base} kcal</title></rect>`;
+      }
+      if (exerciseByDay[d] > 0) {
+        bars += `<rect x="${ex}" y="${y(base + exerciseByDay[d])}" width="${barW}" height="${Math.max(1, y(base) - y(base + exerciseByDay[d]))}" rx="2" fill="#d87a5a" opacity=".9"><title>${esc(d)} 运动 ${exerciseByDay[d]} kcal</title></rect>`;
       }
     });
     const labels = days.map((d, i) => {
@@ -179,7 +197,7 @@
       const cx = padL + groupW * i + groupW / 2;
       return `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="9.5" fill="#86a094">${esc(shortDate(d).replace("月", "/").replace("日", ""))}</text>`;
     }).join("");
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="热量趋势">${grid}${targetLine}${bars}${labels}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="摄入与消耗趋势">${grid}${targetLine}${bars}${labels}</svg>`;
   }
 
   function fmtMinutes(v) {
@@ -424,7 +442,7 @@
     $("mealCountNote").textContent = missingMeals.length ? `缺${missingMeals.map(mealLabel).join("、")}` : "三餐已记录";
 
     $("weightChart").innerHTML = weightSvg(weights, profile);
-    $("calorieChart").innerHTML = calorieSvg(meals, exercises, profile);
+    $("calorieChart").innerHTML = calorieSvg(meals, exercises, profile, maintenance);
     $("sleepSummary").innerHTML = `<div class="sleep-summary">${sleepSummary(sleeps)}</div>`;
     $("sleepChart").innerHTML = sleepSvg(sleeps);
 

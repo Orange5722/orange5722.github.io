@@ -72,10 +72,14 @@ h2{margin:2px 0 0;font-size:20px;line-height:1.2}
 .legend{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:7px;color:var(--muted);font-size:11px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:3px}
-.dot-intake{background:var(--green-2)}
+.dot-breakfast{background:#e7b85c}
+.dot-lunch{background:#49a17f}
+.dot-dinner{background:#6f82c4}
+.dot-basic{background:#c7d9d1}
 .dot-exercise{background:var(--orange)}
 .line-target{display:inline-block;width:18px;height:0;border-top:2px dashed #91a9a0}
 .line-score{display:inline-block;width:18px;height:0;border-top:2px solid #e58a55}
+.chart-note{margin:7px 0 0;color:#93a39c;font-size:10.5px;line-height:1.35}
 .dot-deep{background:#5a58b7}
 .dot-core{background:#3d8dd8}
 .dot-rem{background:#54c2cf}
