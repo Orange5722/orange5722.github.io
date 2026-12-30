@@ -274,6 +274,8 @@
     else if (Number(s.avg_hr) > 0) addFact("平均心率", `${Number(s.avg_hr)} 次/分`);
     if (Number(s.resp_rate_max) > 0) addFact("呼吸率", `${Number(s.resp_rate_min).toFixed(1)}–${Number(s.resp_rate_max).toFixed(1)} 次/分`);
     else if (Number(s.resp_rate) > 0) addFact("呼吸率", `${Number(s.resp_rate)} 次/分`);
+    addFact("入睡", s.start_time || "");
+    addFact("起床", s.end_time || "");
     addFact("在床", Number(s.in_bed_min) ? fmtMinutes(s.in_bed_min) : "");
     addFact("血氧", Number(s.spo2) ? `${Number(s.spo2)}%` : "");
     const label = s.date === today ? "昨晚" : "最近";
