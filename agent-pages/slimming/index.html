@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#173d33">
 <title>减脂记录 · Orange5722</title>
-<link rel="stylesheet" href="./style.css?v=16">
+<link rel="stylesheet" href="./style.css?v=17">
 </head>
 <body>
 <main class="wrap">
@@ -201,7 +201,7 @@
   <form method="dialog" id="settingsForm">
     <div class="dialog-head">
       <h2>个人设置</h2>
-      <button class="icon-btn" value="cancel" aria-label="关闭" type="submit">×</button>
+      <button class="icon-btn" value="cancel" aria-label="关闭" type="button" data-close-dialog>×</button>
     </div>
     <div class="form-grid">
       <label>身高（cm）<input id="setHeight" type="number" min="120" max="220" step="0.1"></label>
@@ -217,7 +217,7 @@
     </div>
     <div class="dialog-actions">
       <span id="settingsMsg" class="form-msg"></span>
-      <button class="btn btn-ghost" value="cancel" type="submit">取消</button>
+      <button class="btn btn-ghost" value="cancel" type="button" data-close-dialog>取消</button>
       <button class="btn btn-primary" id="saveSettingsBtn" type="button">保存设置</button>
     </div>
   </form>
@@ -227,7 +227,7 @@
   <form method="dialog" id="weightForm">
     <div class="dialog-head">
       <h2>记录体重</h2>
-      <button class="icon-btn" value="cancel" aria-label="关闭" type="submit">×</button>
+      <button class="icon-btn" value="cancel" aria-label="关闭" type="button" data-close-dialog>×</button>
     </div>
     <div class="form-grid two">
       <label>日期<input id="weightDate" type="date"></label>
@@ -236,7 +236,7 @@
     <label class="full">备注<input id="weightNote" type="text" maxlength="200" placeholder="如：早晨空腹"></label>
     <div class="dialog-actions">
       <span id="weightMsg" class="form-msg"></span>
-      <button class="btn btn-ghost" value="cancel" type="submit">取消</button>
+      <button class="btn btn-ghost" value="cancel" type="button" data-close-dialog>取消</button>
       <button class="btn btn-primary" id="saveWeightBtn" type="button">保存</button>
     </div>
   </form>
@@ -246,13 +246,13 @@
   <form method="dialog" id="waterForm">
     <div class="dialog-head">
       <h2>饮水记录</h2>
-      <button class="icon-btn" value="cancel" aria-label="关闭" type="submit">×</button>
+      <button class="icon-btn" value="cancel" aria-label="关闭" type="button" data-close-dialog>×</button>
     </div>
     <p id="waterPrompt" class="water-prompt">确认添加饮水记录？</p>
     <label id="waterManualWrap" class="full hidden">饮水量（mL）<input id="waterInput" type="number" min="1" max="5000" step="50" placeholder="例如 350"></label>
     <div class="dialog-actions">
       <span id="waterMsg" class="form-msg"></span>
-      <button class="btn btn-ghost" value="cancel" type="submit">取消</button>
+      <button class="btn btn-ghost" value="cancel" type="button" data-close-dialog>取消</button>
       <button class="btn btn-primary" id="confirmWaterBtn" type="button">确认添加</button>
     </div>
   </form>
@@ -264,6 +264,6 @@
 
 <script src="/agent-pages/assets/nav.js?v=1" defer></script>
 <script src="/agent-pages/assets/auth.js"></script>
-<script src="./app.js?v=16"></script>
+<script src="./app.js?v=17"></script>
 </body>
 </html>

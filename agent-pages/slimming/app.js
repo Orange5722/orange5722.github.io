@@ -688,6 +688,17 @@
     $("waterInput").addEventListener("input", updateWaterPrompt);
     $("waterForm").addEventListener("submit", (event) => event.preventDefault());
     $("confirmWaterBtn").addEventListener("click", confirmWater);
+    document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dialog = btn.closest("dialog");
+        if (dialog) dialog.close();
+      });
+    });
+    document.querySelectorAll("dialog.dialog").forEach((dialog) => {
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    });
     const previewDialog = $("imagePreview");
     document.addEventListener("click", (event) => {
       const img = event.target.closest(".meal-photo img, .gallery-photo img");
