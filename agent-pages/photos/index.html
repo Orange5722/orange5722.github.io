@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>我们的照片 · Agent Pages</title>
+<link rel="stylesheet" href="./style.css?v=1">
+<script src="/agent-pages/assets/auth.js"></script>
+<script src="/agent-pages/assets/lover-gate.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">OUR ALBUM</p>
+      <h1>我们的照片</h1>
+      <p class="subtitle">只属于 Orange5722 和老婆大人的照片回忆。</p>
+      <div id="whoLine" class="who-line"></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="refreshBtn" type="button">刷新</button>
+      <button class="btn" id="logoutBtn" type="button">退出</button>
+    </div>
+  </header>
+
+  <section class="album-layout">
+    <aside class="folder-panel card">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">FOLDERS</p>
+          <h2>文件夹</h2>
+        </div>
+        <button class="btn btn-primary" id="newFolderBtn" type="button">＋ 新建</button>
+      </div>
+      <div id="folderList" class="folder-list"></div>
+      <p class="hint">你们俩都能新建、重命名、上传、删除照片和备注。</p>
+    </aside>
+
+    <section class="gallery-panel card">
+      <div class="gallery-head">
+        <div class="gallery-title">
+          <p class="eyebrow">ALBUM</p>
+          <h2 id="folderTitle">--</h2>
+          <p id="folderMeta" class="folder-meta">--</p>
+        </div>
+        <div class="gallery-actions">
+          <label class="btn upload-btn" for="fileInput">上传照片<input id="fileInput" type="file" accept="image/*" multiple hidden></label>
+          <button class="btn" id="renameFolderBtn" type="button">重命名</button>
+          <button class="btn danger" id="deleteFolderBtn" type="button">删除文件夹</button>
+        </div>
+      </div>
+      <div id="uploadStatus" class="upload-status"></div>
+      <div id="photoGrid" class="photo-grid"></div>
+    </section>
+  </section>
+
+  <footer class="footer">
+    <span>照片文件存放在 GitHub images，D1 只保存文件夹、照片信息和备注。</span>
+    <span>仅管理员和老婆大人可见</span>
+  </footer>
+</main>
+
+<dialog id="photoDialog" class="photo-dialog">
+  <div class="photo-dialog-inner">
+    <button class="icon-btn" type="button" data-close-dialog aria-label="关闭">×</button>
+    <div class="photo-view">
+      <img id="photoBig" alt="照片预览">
+    </div>
+    <div class="photo-side">
+      <div>
+        <p class="eyebrow">PHOTO</p>
+        <h2 id="photoTitle">--</h2>
+        <p id="photoMeta" class="folder-meta"></p>
+      </div>
+      <div id="photoNotes" class="notes"></div>
+      <label class="note-input-wrap">添加备注
+        <textarea id="noteInput" maxlength="1000" rows="3" placeholder="写点关于这张照片的话…"></textarea>
+      </label>
+      <div class="photo-dialog-actions">
+        <button class="btn btn-primary" id="addNoteBtn" type="button">添加备注</button>
+        <button class="btn" id="downloadPhotoBtn" type="button">下载</button>
+        <button class="btn danger" id="deletePhotoBtn" type="button">删除照片</button>
+      </div>
+      <p id="photoMsg" class="form-msg"></p>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="folderDialog" class="dialog">
+  <form method="dialog" id="folderForm">
+    <div class="dialog-head">
+      <h2 id="folderDialogTitle">新建文件夹</h2>
+      <button class="icon-btn" value="cancel" aria-label="关闭" type="button" data-close-dialog>×</button>
+    </div>
+    <label class="full">文件夹名称<input id="folderNameInput" maxlength="60" placeholder="例如：旅行、跨年、日常"></label>
+    <p id="folderMsg" class="form-msg"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" value="cancel" type="button" data-close-dialog>取消</button>
+      <button class="btn btn-primary" id="saveFolderBtn" type="button">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/agent-pages/assets/nav.js?v=1" defer></script>
+<script src="./app.js?v=1"></script>
+</body>
+</html>

@@ -78,14 +78,17 @@
 </main>
 
 <script src="/agent-pages/assets/auth.js"></script>
-<script src="/agent-pages/assets/pages.js?v=2"></script>
+<script src="/agent-pages/assets/pages.js?v=3"></script>
 <script src="/agent-pages/assets/nav.js?v=1" defer></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var isAdmin = false;
+  var isLover = false;
 
   function renderGuest() {
+    isAdmin = false;
+    isLover = false;
     $("whoLine").innerHTML = '<span class="badge guest">游客</span>';
     $("authBtn").textContent = "登录 / 注册";
     $("authBtn").className = "primary";
@@ -94,6 +97,7 @@
 
   function renderUser(me) {
     isAdmin = me.role === "admin";
+    isLover = me.role === "lover";
     var b = document.createElement("span");
     var isWife = (me.username || "").toLowerCase() === "lsn";
     if (isWife) {
@@ -118,6 +122,8 @@
     var list = (window.APS_PAGES || []).filter(function (p) {
       // 管理员页面 / 仅自己可见页面：非管理员连条目都不显示
       if ((p.access === "admin" || p.access === "hidden") && !isAdmin) return false;
+      // 专属页面：只有管理员和专属用户（老婆大人）能看到入口
+      if (p.access === "lover" && !(isAdmin || isLover)) return false;
       return true;
     });
 

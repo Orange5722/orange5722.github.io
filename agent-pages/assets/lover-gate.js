@@ -6,7 +6,7 @@
  *
  * 放行：管理员（role=admin）或专属用户（role=lover）
  *   - 未登录 → 跳统一登录页（登录后回跳当前页）
- *   - 已登录但无权限 → 跳 /agent-pages/crossyear/private/
+ *   - 已登录但无权限 → 跳 /agent-pages/denied/
  * 验证期间整页隐藏，避免内容闪一下再被拦
  */
 (function () {
@@ -25,7 +25,7 @@
     if (u.role === "admin" || u.role === "lover") {
       root.style.visibility = "";
     } else {
-      location.replace("/agent-pages/crossyear/private/");
+      location.replace("/agent-pages/denied/?next=" + encodeURIComponent(here));
     }
   }).catch(function () {
     location.replace(APS.loginUrl(here));
